@@ -1,0 +1,138 @@
+:root {
+  --bg-main: #0f1117;
+  --bg-card: #161922;
+  --bg-elevated: #1e2230;
+  --text-primary: #e5e7eb;
+  --text-muted: #64748b;
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --correct: #e2e8f0;
+  --error: #f87171;
+  --error-extra: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Typing area viewport (3 visible lines) */
+#words-viewport {
+  position: relative;
+  height: 8.25rem;
+  overflow: hidden;
+  user-select: none;
+  cursor: text;
+}
+
+#words-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.45rem 0.75rem;
+  font-size: 1.5rem;
+  line-height: 2.3rem;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@media (max-width: 640px) {
+  #words-viewport {
+    height: 7.2rem;
+  }
+  #words-container {
+    font-size: 1.2rem;
+    line-height: 2rem;
+    gap: 0.35rem 0.6rem;
+  }
+}
+
+.word {
+  display: inline-flex;
+  position: relative;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.word.has-error {
+  border-bottom-color: rgba(248, 113, 113, 0.55);
+}
+
+.letter {
+  color: var(--text-muted);
+  transition: color 0.08s ease;
+}
+
+.letter.correct {
+  color: var(--correct);
+}
+
+.letter.incorrect {
+  color: var(--error);
+}
+
+.letter.extra {
+  color: var(--error-extra);
+}
+
+/* Smooth gliding caret */
+#caret {
+  position: absolute;
+  width: 2.5px;
+  height: 1.85rem;
+  background-color: var(--accent);
+  border-radius: 999px;
+  pointer-events: none;
+  transition: left 0.075s ease-out, top 0.075s ease-out, opacity 0.15s ease;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+  z-index: 10;
+}
+
+@media (max-width: 640px) {
+  #caret {
+    height: 1.5rem;
+  }
+}
+
+#caret.blink {
+  animation: caretBlink 1s infinite;
+}
+
+@keyframes caretBlink {
+  0%, 48% { opacity: 1; }
+  52%, 100% { opacity: 0.15; }
+}
+
+/* Hidden input for mobile + desktop support */
+#typing-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  top: 0;
+  left: 0;
+}
+
+.blur-overlay {
+  backdrop-filter: blur(4px);
+  background: rgba(15, 17, 23, 0.55);
+}
+
+.time-btn.active {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(245, 158, 11, 0.4);
+}
