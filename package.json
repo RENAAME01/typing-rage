@@ -1,7 +1,7 @@
 {
   "name": "typingrush",
-  "version": "1.0.0",
-  "description": "A clean, fast, minimalist browser typing speed game built with vanilla JavaScript and Tailwind CSS.",
+  "version": "1.2.0",
+  "description": "A clean, fast, minimalist browser typing speed trainer with Ghost Pacemaker, Code/Custom modes, Weak Keys Heatmap, and customizable themes & sound packs.",
   "main": "index.html",
   "scripts": {
     "dev": "npx serve ."
@@ -9,6 +9,7 @@
   "keywords": [
     "typing-game",
     "wpm",
+    "typing-test",
     "javascript",
     "tailwindcss",
     "browser-game"

@@ -1,17 +1,17 @@
 # TypingRush
 
-A clean, minimalist browser typing speed game built with vanilla JavaScript and Tailwind CSS.
+A clean, fast, minimalist browser typing speed and accuracy trainer built with vanilla JavaScript and Tailwind CSS.
 
-**Live Demo:** _Coming soon (add your GitHub Pages / Netlify URL here)_
+**Live Demo:** _Coming soon (add your GitHub Pages / Cloudflare Pages / Netlify URL here)_
 
 ## Features
 
-- **Timed Modes:** Choose between `15s`, `30s`, and `60s` rounds.
-- **Live Telemetry:** Real-time WPM, accuracy percentage, and countdown timer.
-- **Smooth Typing Experience:** Gliding caret, auto-scrolling 3-line word stream, and instant character/word error feedback.
-- **Synthesized Key Audio:** Subtle Web Audio API keystroke sounds with a one-click mute toggle.
-- **Personal Bests:** Tracks your highest WPM per duration in `localStorage`.
-- **Keyboard Shortcuts:** Start typing immediately to begin; press `Tab` anytime to restart, or `Enter` on the results screen for a rematch.
+- **5 Game Modes:** `Time` (`15s` / `30s` / `60s`), `Words` (`10` / `25` / `50`), `Quote`, `Code` (`JS` / `Python` / `HTML`), and `Custom` text paste mode.
+- **Word Modifiers:** Toggle `@ punctuation` and `# numbers` in Time and Words modes.
+- **Ghost Pacemaker Caret:** Race a live translucent ghost cursor set to your Personal Best (`PB`) or `50` / `75` / `100 WPM`.
+- **Deep Post-Round Analytics:** Net WPM, Raw WPM, Accuracy %, Consistency %, second-by-second SVG WPM chart, and Recent Runs history.
+- **Weak Keys Heatmap & Drill:** Visual QWERTY keyboard heatmap highlighting missed keys plus a one-click **Practice Missed Words** drill.
+- **Full Customization:** 5 themes (`Dark`, `Light`, `Nord`, `Matrix`, `Dracula`), 3 caret styles (`Line`, `Block`, `Underline`), and 4 Web Audio sound packs (`Thock`, `Clicky`, `Soft`, `Off`).
 
 ## Project Structure
 
@@ -19,15 +19,16 @@ A clean, minimalist browser typing speed game built with vanilla JavaScript and 
 typingrush/
 ├── index.html          # Main entry point & layout
 ├── css/
-│   └── style.css       # Custom theme variables, caret, and typing stage styles
+│   └── style.css       # Themes, caret styles, ghost cursor, and heatmap styles
 ├── js/
-│   ├── config.js       # App configuration and base word bank
-│   ├── audio.js        # Web Audio API keystroke sound generator
-│   ├── storage.js      # Safe localStorage wrapper for best scores
-│   ├── engine.js       # Core typing loop, caret math, metrics, and timer
+│   ├── config.js       # Settings, word bank, quotes, code snippets, keyboard rows
+│   ├── storage.js      # Safe localStorage wrapper (prefs, best WPM, recent runs)
+│   ├── audio.js        # Web Audio API mechanical sound packs
+│   ├── charts.js       # SVG WPM progression chart & QWERTY mistake heatmap
+│   ├── engine.js       # Core typing loop, Ghost Pacemaker, metrics, and drill mode
 │   └── main.js         # DOM references and event listeners
-├── package.json        # Project metadata (v1.0.0)
-├── CHANGELOG.md        # Version history
+├── package.json        # Project metadata (v1.2.0)
+├── CHANGELOG.md        # Semantic Versioning history
 ├── LICENSE             # MIT License
 └── .gitignore
 ```
@@ -39,7 +40,7 @@ typingrush/
    git clone https://github.com/<your-username>/typingrush.git
    cd typingrush
    ```
-2. Open `index.html` directly in your browser, or run a quick local static server:
+2. Open `index.html` directly in your browser, or run a local static server:
    ```bash
    npm run dev
    ```

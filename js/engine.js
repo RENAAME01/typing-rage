@@ -1,39 +1,246 @@
-// Core typing engine: state, word stream, caret tracking, metrics, and timer
+// Core TypingRush engine: modes, Ghost Pacemaker, live metrics, and missed-word drills
 window.TypingRush = window.TypingRush || {};
 
 window.TypingRush.createEngine = function (dom) {
   'use strict';
 
-  const { CONFIG, WORD_BANK, Audio, Storage } = window.TypingRush;
+  const { CONFIG, WORD_BANK, QUOTES, CODE_SNIPPETS, Storage, Audio, Charts } = window.TypingRush;
 
   const state = {
+    mode: CONFIG.defaultMode,
     duration: CONFIG.defaultDuration,
+    wordTarget: CONFIG.defaultWordTarget,
+    quoteFilter: CONFIG.defaultQuoteFilter,
+    codeLang: CONFIG.defaultCodeLang,
+    customText: CONFIG.defaultCustomText,
+    isDrillRound: false,
+    drillWords: [],
+    includePunctuation: false,
+    includeNumbers: false,
+    currentCaption: '',
     timeLeft: CONFIG.defaultDuration,
-    status: 'idle', // 'idle' | 'running' | 'finished'
+    elapsedSeconds: 0,
+    status: 'idle',
     words: [],
     wordIndex: 0,
     typedWords: [],
     currentInput: '',
     totalKeystrokes: 0,
     correctKeystrokes: 0,
+    streak: 0,
+    maxStreak: 0,
+    wpmTimeline: [],
+    mistakeCounts: {},
+    missedWords: [],
     startTime: null,
     timerId: null,
-    lineOffset: 0
+    ghostTimerId: null,
+    lineOffset: 0,
+    theme: 'dark',
+    caretStyle: 'line',
+    soundPack: 'thock',
+    lastActiveSoundPack: 'thock',
+    ghostMode: 'off',
+    activeGhostWpm: 0
   };
+
+  function persistPrefs() {
+    Storage.savePrefs({
+      theme: state.theme,
+      caretStyle: state.caretStyle,
+      soundPack: state.soundPack,
+      ghostMode: state.ghostMode,
+      customText: state.customText
+    });
+  }
+
+  function getModeKey() {
+    if (state.isDrillRound) return 'drill';
+    if (state.mode === 'time') return `time_${state.duration}`;
+    if (state.mode === 'words') return `words_${state.wordTarget}`;
+    if (state.mode === 'quote') return `quote_${state.quoteFilter}`;
+    if (state.mode === 'code') return `code_${state.codeLang}`;
+    return 'custom';
+  }
+
+  function getModeDisplayName() {
+    if (state.isDrillRound) return 'Missed Drill';
+    if (state.mode === 'time') return `${state.duration}s`;
+    if (state.mode === 'words') return `${state.wordTarget} words`;
+    if (state.mode === 'quote') return `Quote (${state.quoteFilter})`;
+    if (state.mode === 'code') return `Code (${state.codeLang.toUpperCase()})`;
+    return 'Custom';
+  }
+
+  function renderHistory(items) {
+    if (!items || items.length === 0) {
+      dom.historyPanel.classList.add('hidden');
+      dom.historyList.innerHTML = '';
+      return;
+    }
+
+    dom.historyPanel.classList.remove('hidden');
+    dom.historyList.innerHTML = '';
+
+    items.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'surface-elevated rounded-lg px-3 py-2 flex items-center justify-between sm:flex-col sm:items-start gap-1';
+      card.innerHTML = `
+        <span class="text-[11px] text-dim">${item.mode}</span>
+        <div class="flex items-baseline gap-2">
+          <span class="font-mono-code font-bold text-sm text-accent">${item.wpm} <span class="text-[10px] font-normal text-dim">wpm</span></span>
+          <span class="font-mono-code text-xs text-sub">${item.acc}%</span>
+        </div>
+      `;
+      dom.historyList.appendChild(card);
+    });
+  }
+
+  function resolveGhostWpm() {
+    if (state.ghostMode === 'off') return 0;
+    if (state.ghostMode === 'pb') {
+      const pb = Storage.getBestWpm(getModeKey());
+      return pb > 0 ? pb : 50;
+    }
+    return parseInt(state.ghostMode, 10) || 60;
+  }
+
+  function updateGhostBadge() {
+    const wpm = resolveGhostWpm();
+    state.activeGhostWpm = wpm;
+    if (wpm > 0) {
+      const tag = state.ghostMode === 'pb' ? `Ghost PB: ${wpm} WPM` : `Ghost: ${wpm} WPM`;
+      dom.ghostBadgeText.textContent = tag;
+      dom.ghostActiveBadge.classList.remove('hidden');
+      dom.ghostCaret.setAttribute('data-label', `${wpm}`);
+    } else {
+      dom.ghostActiveBadge.classList.add('hidden');
+      dom.ghostCaret.classList.add('hidden');
+    }
+  }
+
+  function applyTheme(theme) {
+    const valid = ['dark', 'light', 'nord', 'matrix', 'dracula'];
+    state.theme = valid.includes(theme) ? theme : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+
+    const isLight = state.theme === 'light';
+    dom.themeIconSun.classList.toggle('hidden', isLight);
+    dom.themeIconMoon.classList.toggle('hidden', !isLight);
+    dom.themeLabel.textContent = state.theme.charAt(0).toUpperCase() + state.theme.slice(1);
+
+    dom.themeChoiceBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.themeChoice === state.theme);
+    });
+    persistPrefs();
+  }
+
+  function applyCaretStyle(style) {
+    const valid = ['line', 'block', 'underline'];
+    state.caretStyle = valid.includes(style) ? style : 'line';
+    dom.caret.classList.remove('caret-line', 'caret-block', 'caret-underline');
+    dom.caret.classList.add(`caret-${state.caretStyle}`);
+    dom.caretBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.caret === state.caretStyle);
+    });
+    persistPrefs();
+  }
+
+  function applySoundPack(pack) {
+    const valid = ['thock', 'clicky', 'soft', 'off'];
+    state.soundPack = valid.includes(pack) ? pack : 'thock';
+    if (state.soundPack !== 'off') {
+      state.lastActiveSoundPack = state.soundPack;
+    }
+    Audio.setPack(state.soundPack);
+
+    const isMuted = state.soundPack === 'off';
+    dom.soundIconOn.classList.toggle('hidden', isMuted);
+    dom.soundIconOff.classList.toggle('hidden', !isMuted);
+    dom.soundPackBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.sound === state.soundPack);
+    });
+    persistPrefs();
+  }
+
+  function applyGhostMode(mode) {
+    const valid = ['off', 'pb', '50', '75', '100'];
+    state.ghostMode = valid.includes(mode) ? mode : 'off';
+    dom.ghostBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.ghost === state.ghostMode);
+    });
+    updateGhostBadge();
+    persistPrefs();
+  }
 
   function generateWords(count) {
     const list = [];
     let lastWord = '';
+    let capitalizeNext = state.includePunctuation;
+    const punctEndings = ['.', ',', '.', ',', '?', '!'];
 
     for (let i = 0; i < count; i++) {
-      let pick = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
-      if (pick === lastWord) {
-        pick = WORD_BANK[(WORD_BANK.indexOf(pick) + 1) % WORD_BANK.length];
+      let word = '';
+      if (state.includeNumbers && Math.random() < 0.14) {
+        word = String(Math.floor(Math.random() * 990) + 10);
+      } else {
+        let pick = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
+        if (pick === lastWord) {
+          pick = WORD_BANK[(WORD_BANK.indexOf(pick) + 1) % WORD_BANK.length];
+        }
+        word = pick;
+        lastWord = pick;
       }
-      list.push(pick);
-      lastWord = pick;
+
+      if (state.includePunctuation) {
+        if (capitalizeNext && /^[a-z]/.test(word)) {
+          word = word[0].toUpperCase() + word.slice(1);
+          capitalizeNext = false;
+        }
+        if (Math.random() < 0.16 && i < count - 1) {
+          const p = punctEndings[Math.floor(Math.random() * punctEndings.length)];
+          word += p;
+          if (p === '.' || p === '?' || p === '!') {
+            capitalizeNext = true;
+          }
+        }
+      }
+      list.push(word);
     }
     return list;
+  }
+
+  function pickQuoteWords() {
+    const pool = state.quoteFilter === 'all'
+      ? QUOTES
+      : QUOTES.filter((q) => q.len === state.quoteFilter);
+    const chosen = pool[Math.floor(Math.random() * pool.length)] || QUOTES[0];
+    state.currentCaption = `— ${chosen.author}`;
+    return chosen.text.split(/\s+/).filter(Boolean);
+  }
+
+  function pickCodeWords() {
+    const pool = CODE_SNIPPETS[state.codeLang] || CODE_SNIPPETS.js;
+    const snippet = pool[Math.floor(Math.random() * pool.length)];
+    state.currentCaption = `Code Snippet • ${state.codeLang.toUpperCase()}`;
+    return snippet.split(/\s+/).filter(Boolean);
+  }
+
+  function buildDrillWords(missedList) {
+    const unique = Array.from(new Set(missedList)).filter(Boolean);
+    if (unique.length === 0) return generateWords(20);
+    const out = [];
+    const targetCount = Math.max(15, Math.min(30, unique.length * 3));
+    for (let i = 0; i < targetCount; i++) {
+      out.push(unique[i % unique.length]);
+    }
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
   }
 
   function createWordElement(word, index) {
@@ -50,18 +257,61 @@ window.TypingRush.createEngine = function (dom) {
     return wordEl;
   }
 
-  function appendWords(count) {
+  function appendWordsList(newWords) {
     const startIdx = state.words.length;
-    const newWords = generateWords(count);
     const frag = document.createDocumentFragment();
 
-    newWords.forEach((word, idx) => {
-      state.words.push(word);
+    newWords.forEach((w, idx) => {
+      state.words.push(w);
       state.typedWords.push('');
-      frag.appendChild(createWordElement(word, startIdx + idx));
+      frag.appendChild(createWordElement(w, startIdx + idx));
     });
 
     dom.wordsContainer.appendChild(frag);
+  }
+
+  function getPositionForCharOffset(globalCharOffset) {
+    let remaining = Math.max(0, Math.floor(globalCharOffset));
+    for (let w = 0; w < state.words.length; w++) {
+      const wordLen = state.words[w].length;
+      const wordEl = dom.wordsContainer.children[w];
+      if (!wordEl) break;
+
+      if (remaining <= wordLen) {
+        const spans = wordEl.querySelectorAll('.letter');
+        let left = wordEl.offsetLeft;
+        if (remaining > 0 && remaining < spans.length) {
+          left = wordEl.offsetLeft + spans[remaining].offsetLeft;
+        } else if (remaining >= spans.length && spans.length > 0) {
+          const last = spans[spans.length - 1];
+          left = wordEl.offsetLeft + last.offsetLeft + last.offsetWidth;
+        }
+        const top = wordEl.offsetTop - state.lineOffset + 4;
+        return { left, top, visible: top >= -10 && top <= dom.wordsViewport.clientHeight - 6 };
+      }
+      remaining -= (wordLen + 1);
+    }
+    return null;
+  }
+
+  function updateGhostCaret() {
+    if (state.activeGhostWpm <= 0 || state.status !== 'running' || !state.startTime) {
+      dom.ghostCaret.classList.add('hidden');
+      return;
+    }
+
+    const elapsedSec = (Date.now() - state.startTime) / 1000;
+    const charsTypedByGhost = (state.activeGhostWpm * 5 / 60) * elapsedSec;
+    const pos = getPositionForCharOffset(charsTypedByGhost);
+
+    if (!pos || !pos.visible) {
+      dom.ghostCaret.classList.add('hidden');
+      return;
+    }
+
+    dom.ghostCaret.classList.remove('hidden');
+    dom.ghostCaret.style.left = `${pos.left}px`;
+    dom.ghostCaret.style.top = `${pos.top}px`;
   }
 
   function updateCaretPosition() {
@@ -160,65 +410,125 @@ window.TypingRush.createEngine = function (dom) {
           incorrect++;
         }
       }
-
-      if (typed === target) {
-        correct++;
-      } else {
-        incorrect++;
-      }
+      if (typed === target) correct++;
+      else incorrect++;
     }
 
     const curTarget = state.words[state.wordIndex] || '';
     const curTyped = state.currentInput;
     for (let i = 0; i < curTyped.length; i++) {
-      if (i < curTarget.length && curTyped[i] === curTarget[i]) {
-        correct++;
-      } else {
-        incorrect++;
-      }
+      if (i < curTarget.length && curTyped[i] === curTarget[i]) correct++;
+      else incorrect++;
     }
 
-    const wpm = state.status === 'idle' ? 0 : Math.round((correct / 5) / elapsedMin);
+    const netWpm = state.status === 'idle' ? 0 : Math.round((correct / 5) / elapsedMin);
+    const rawWpm = state.status === 'idle' ? 0 : Math.round((state.totalKeystrokes / 5) / elapsedMin);
     const accuracy = state.totalKeystrokes > 0
       ? Math.round((state.correctKeystrokes / state.totalKeystrokes) * 100)
       : 100;
 
     return {
-      wpm: Math.max(0, wpm),
+      wpm: Math.max(0, netWpm),
+      rawWpm: Math.max(0, rawWpm),
       accuracy: Math.max(0, Math.min(100, accuracy)),
       correct,
       incorrect
     };
   }
 
+  function computeConsistency(samples) {
+    if (!samples || samples.length < 2) return 100;
+    const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+    if (mean <= 0) return 0;
+    const variance = samples.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / samples.length;
+    const cv = Math.sqrt(variance) / mean;
+    return Math.max(0, Math.min(100, Math.round((1 - cv) * 100)));
+  }
+
+  function updateProgress() {
+    let pct = 0;
+    if (state.mode === 'time' && !state.isDrillRound) {
+      const elapsed = state.duration - state.timeLeft;
+      pct = state.duration > 0 ? (elapsed / state.duration) * 100 : 0;
+    } else {
+      const total = state.words.length || 1;
+      pct = (state.wordIndex / total) * 100;
+    }
+    dom.progressBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+
   function updateLiveHud() {
     const { wpm, accuracy } = computeMetrics();
-    dom.statTime.textContent = String(state.timeLeft);
+    if (state.mode === 'time' && !state.isDrillRound) {
+      dom.statPrimaryLabel.textContent = 'Time';
+      dom.statTime.textContent = String(state.timeLeft);
+    } else {
+      dom.statPrimaryLabel.textContent = 'Words';
+      dom.statTime.textContent = `${state.wordIndex}/${state.words.length}`;
+    }
     dom.statWpm.textContent = String(wpm);
     dom.statAcc.textContent = `${accuracy}%`;
+    dom.statStreak.textContent = String(state.streak);
+    updateProgress();
   }
 
   function finishGame() {
     clearInterval(state.timerId);
+    clearInterval(state.ghostTimerId);
     state.timerId = null;
+    state.ghostTimerId = null;
     state.status = 'finished';
+    dom.ghostCaret.classList.add('hidden');
 
-    const { wpm, accuracy, correct, incorrect } = computeMetrics();
-    const prevBest = Storage.getBestWpm(state.duration);
-    const isNewBest = wpm > prevBest && wpm > 0;
+    const { wpm, rawWpm, accuracy, correct, incorrect } = computeMetrics();
+    if (state.wpmTimeline.length === 0 || state.wpmTimeline[state.wpmTimeline.length - 1] !== wpm) {
+      state.wpmTimeline.push(wpm);
+    }
+
+    const consistency = computeConsistency(state.wpmTimeline);
+    const modeKey = getModeKey();
+    const prevBest = Storage.getBestWpm(modeKey);
+    const isNewBest = !state.isDrillRound && wpm > prevBest && wpm > 0;
     const bestWpm = isNewBest ? wpm : prevBest;
 
     if (isNewBest) {
-      Storage.saveBestWpm(state.duration, bestWpm);
+      Storage.saveBestWpm(modeKey, bestWpm);
     }
 
+    if (state.activeGhostWpm > 0) {
+      const diff = wpm - state.activeGhostWpm;
+      dom.ghostResultBadge.textContent = diff >= 0
+        ? `Beat Ghost (+${diff} WPM)`
+        : `Behind Ghost (${diff} WPM)`;
+      dom.ghostResultBadge.classList.remove('hidden');
+    } else {
+      dom.ghostResultBadge.classList.add('hidden');
+    }
+
+    dom.resModeLabel.textContent = `${getModeDisplayName()} — Complete`;
     dom.resWpm.textContent = String(wpm);
     dom.resAcc.textContent = `${accuracy}%`;
+    dom.resRaw.textContent = String(rawWpm);
+    dom.resConsistency.textContent = `${consistency}%`;
     dom.resCorrect.textContent = String(correct);
     dom.resIncorrect.textContent = String(incorrect);
+    dom.resStreak.textContent = String(state.maxStreak);
     dom.resBest.textContent = String(bestWpm);
     dom.newBestBadge.classList.toggle('hidden', !isNewBest);
     dom.footerBest.textContent = String(bestWpm);
+
+    const uniqueMissed = Array.from(new Set(state.missedWords));
+    dom.practiceMissedBtn.classList.toggle('hidden', uniqueMissed.length === 0);
+
+    Charts.renderWpmChart(dom.wpmChart, dom.chartPeakLabel, state.wpmTimeline);
+    Charts.renderKeyboardHeatmap(dom.keyboardHeatmap, dom.weakKeysSummary, state.mistakeCounts);
+
+    const updatedHistory = Storage.addHistoryEntry({
+      mode: getModeDisplayName(),
+      wpm,
+      acc: accuracy
+    });
+    renderHistory(updatedHistory);
 
     dom.typingStage.classList.add('hidden');
     dom.resultsPanel.classList.remove('hidden');
@@ -229,6 +539,8 @@ window.TypingRush.createEngine = function (dom) {
     if (state.status === 'running') return;
     state.status = 'running';
     state.startTime = Date.now();
+    state.elapsedSeconds = 0;
+    state.wpmTimeline = [];
 
     dom.caret.classList.remove('blink');
     dom.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
@@ -236,66 +548,131 @@ window.TypingRush.createEngine = function (dom) {
 
     clearInterval(state.timerId);
     state.timerId = setInterval(() => {
-      const elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
-      state.timeLeft = Math.max(0, state.duration - elapsedSec);
-      updateLiveHud();
+      const sec = Math.floor((Date.now() - state.startTime) / 1000);
+      if (sec > state.elapsedSeconds) {
+        state.elapsedSeconds = sec;
+        const { wpm } = computeMetrics();
+        state.wpmTimeline.push(wpm);
+      }
 
-      if (state.timeLeft <= 0) {
-        finishGame();
+      if (state.mode === 'time' && !state.isDrillRound) {
+        state.timeLeft = Math.max(0, state.duration - sec);
+        updateLiveHud();
+        if (state.timeLeft <= 0) finishGame();
+      } else {
+        updateLiveHud();
       }
     }, 200);
+
+    clearInterval(state.ghostTimerId);
+    if (state.activeGhostWpm > 0) {
+      updateGhostCaret();
+      state.ghostTimerId = setInterval(updateGhostCaret, 140);
+    }
+  }
+
+  function updateToolbarVisibility() {
+    dom.optsTime.classList.toggle('hidden', state.mode !== 'time');
+    dom.optsWords.classList.toggle('hidden', state.mode !== 'words');
+    dom.optsQuote.classList.toggle('hidden', state.mode !== 'quote');
+    dom.optsCode.classList.toggle('hidden', state.mode !== 'code');
+    dom.optsCustom.classList.toggle('hidden', state.mode !== 'custom');
+    dom.modifierGroup.classList.toggle('hidden', state.mode !== 'time' && state.mode !== 'words');
   }
 
   function focusInput() {
     if (state.status === 'finished') return;
+    if (!dom.customTextPanel.classList.contains('hidden')) return;
     dom.typingInput.focus({ preventScroll: true });
     dom.focusOverlay.classList.add('hidden');
   }
 
-  function resetGame() {
+  function resetGame(options) {
+    const opts = options || {};
     clearInterval(state.timerId);
+    clearInterval(state.ghostTimerId);
     state.timerId = null;
+    state.ghostTimerId = null;
 
+    state.isDrillRound = Boolean(opts.drill);
     state.status = 'idle';
     state.timeLeft = state.duration;
+    state.elapsedSeconds = 0;
     state.words = [];
     state.typedWords = [];
     state.wordIndex = 0;
     state.currentInput = '';
     state.totalKeystrokes = 0;
     state.correctKeystrokes = 0;
+    state.streak = 0;
+    state.maxStreak = 0;
+    state.wpmTimeline = [];
+    state.mistakeCounts = {};
+    state.missedWords = [];
     state.startTime = null;
     state.lineOffset = 0;
+    state.currentCaption = '';
 
     dom.wordsContainer.innerHTML = '';
     dom.wordsContainer.style.transform = 'translateY(0px)';
-    appendWords(CONFIG.initialWordCount);
+    dom.ghostCaret.classList.add('hidden');
+    dom.drillBadge.classList.toggle('hidden', !state.isDrillRound);
+
+    if (state.isDrillRound) {
+      appendWordsList(buildDrillWords(state.drillWords));
+      dom.quoteAuthor.classList.add('hidden');
+    } else if (state.mode === 'time') {
+      appendWordsList(generateWords(CONFIG.initialWordCount));
+      dom.quoteAuthor.classList.add('hidden');
+    } else if (state.mode === 'words') {
+      appendWordsList(generateWords(state.wordTarget));
+      dom.quoteAuthor.classList.add('hidden');
+    } else if (state.mode === 'quote') {
+      appendWordsList(pickQuoteWords());
+      dom.quoteAuthor.textContent = state.currentCaption;
+      dom.quoteAuthor.classList.remove('hidden');
+    } else if (state.mode === 'code') {
+      appendWordsList(pickCodeWords());
+      dom.quoteAuthor.textContent = state.currentCaption;
+      dom.quoteAuthor.classList.remove('hidden');
+    } else {
+      const customList = state.customText.trim().split(/\s+/).filter(Boolean);
+      appendWordsList(customList.length >= 3 ? customList : CONFIG.defaultCustomText.split(/\s+/));
+      dom.quoteAuthor.textContent = 'Custom Practice Text';
+      dom.quoteAuthor.classList.remove('hidden');
+    }
 
     dom.typingInput.value = '';
     dom.caret.classList.add('blink');
-    dom.statusDot.className = 'w-2 h-2 rounded-full bg-slate-600';
-    dom.statusText.textContent = 'Start typing to begin the timer';
+    dom.statusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+    dom.statusText.textContent = state.mode === 'time' && !state.isDrillRound
+      ? 'Start typing to begin the timer'
+      : 'Start typing to begin the round';
 
     dom.resultsPanel.classList.add('hidden');
     dom.typingStage.classList.remove('hidden');
 
-    dom.footerDuration.textContent = String(state.duration);
-    dom.footerBest.textContent = String(Storage.getBestWpm(state.duration));
+    dom.footerMode.textContent = getModeDisplayName();
+    dom.footerBest.textContent = String(Storage.getBestWpm(getModeKey()));
 
+    updateGhostBadge();
+    updateToolbarVisibility();
     updateLiveHud();
+
     requestAnimationFrame(() => {
       updateCaretPosition();
-      focusInput();
+      if (dom.customTextPanel.classList.contains('hidden')) {
+        focusInput();
+      }
     });
   }
 
-  function setDuration(newDuration) {
-    if (!newDuration || newDuration === state.duration) {
-      focusInput();
-      return;
+  function recordMistakeChar(expectedChar) {
+    if (!expectedChar) return;
+    const key = expectedChar.toLowerCase();
+    if (key.length === 1 && key !== ' ') {
+      state.mistakeCounts[key] = (state.mistakeCounts[key] || 0) + 1;
     }
-    state.duration = newDuration;
-    resetGame();
   }
 
   function handleInput() {
@@ -303,7 +680,6 @@ window.TypingRush.createEngine = function (dom) {
 
     const val = dom.typingInput.value;
 
-    // Advance to next word on space
     if (val.endsWith(' ')) {
       const trimmed = val.trim();
       if (trimmed.length === 0) {
@@ -311,23 +687,24 @@ window.TypingRush.createEngine = function (dom) {
         return;
       }
 
-      if (state.status === 'idle') {
-        startTimer();
-      }
+      if (state.status === 'idle') startTimer();
 
       const target = state.words[state.wordIndex];
       state.typedWords[state.wordIndex] = trimmed;
 
       const wordEl = dom.wordsContainer.children[state.wordIndex];
-      if (wordEl) {
-        wordEl.classList.toggle('has-error', trimmed !== target);
-      }
+      const isWordCorrect = trimmed === target;
+      if (wordEl) wordEl.classList.toggle('has-error', !isWordCorrect);
 
       state.totalKeystrokes++;
-      if (trimmed === target) {
+      if (isWordCorrect) {
         state.correctKeystrokes++;
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
         Audio.playKeySound(false);
       } else {
+        state.streak = 0;
+        state.missedWords.push(target);
         Audio.playKeySound(true);
       }
 
@@ -335,8 +712,13 @@ window.TypingRush.createEngine = function (dom) {
       state.currentInput = '';
       dom.typingInput.value = '';
 
-      if (state.words.length - state.wordIndex < CONFIG.appendWordThreshold) {
-        appendWords(CONFIG.appendWordBatch);
+      if ((state.mode !== 'time' || state.isDrillRound) && state.wordIndex >= state.words.length) {
+        finishGame();
+        return;
+      }
+
+      if (state.mode === 'time' && !state.isDrillRound && state.words.length - state.wordIndex < CONFIG.appendWordThreshold) {
+        appendWordsList(generateWords(CONFIG.appendWordBatch));
       }
 
       updateCaretPosition();
@@ -344,9 +726,7 @@ window.TypingRush.createEngine = function (dom) {
       return;
     }
 
-    if (state.status === 'idle' && val.length > 0) {
-      startTimer();
-    }
+    if (state.status === 'idle' && val.length > 0) startTimer();
 
     const prevLen = state.currentInput.length;
     const target = state.words[state.wordIndex] || '';
@@ -355,36 +735,71 @@ window.TypingRush.createEngine = function (dom) {
     if (clamped.length > prevLen) {
       const newCharIdx = clamped.length - 1;
       const typedChar = clamped[newCharIdx];
-      const isMatch = newCharIdx < target.length && typedChar === target[newCharIdx];
+      const expectedChar = newCharIdx < target.length ? target[newCharIdx] : '';
+      const isMatch = newCharIdx < target.length && typedChar === expectedChar;
 
       state.totalKeystrokes++;
-      if (isMatch) {
-        state.correctKeystrokes++;
-      }
+      if (isMatch) state.correctKeystrokes++;
+      else recordMistakeChar(expectedChar || target[target.length - 1]);
       Audio.playKeySound(!isMatch);
     } else if (clamped.length < prevLen) {
       Audio.playKeySound(false);
     }
 
     state.currentInput = clamped;
-    if (dom.typingInput.value !== clamped) {
-      dom.typingInput.value = clamped;
-    }
+    if (dom.typingInput.value !== clamped) dom.typingInput.value = clamped;
 
     renderCurrentWord();
     updateLiveHud();
+
+    if (
+      (state.mode !== 'time' || state.isDrillRound) &&
+      state.wordIndex === state.words.length - 1 &&
+      state.currentInput === target
+    ) {
+      state.typedWords[state.wordIndex] = state.currentInput;
+      state.streak++;
+      if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+      state.wordIndex++;
+      state.currentInput = '';
+      finishGame();
+    }
   }
 
-  function getStatus() {
-    return state.status;
+  function init() {
+    const saved = Storage.loadPrefs();
+    if (saved) {
+      if (saved.customText && typeof saved.customText === 'string') {
+        state.customText = saved.customText;
+      }
+      applyTheme(saved.theme || 'dark');
+      applyCaretStyle(saved.caretStyle || 'line');
+      applySoundPack(saved.soundPack || 'thock');
+      applyGhostMode(saved.ghostMode || 'off');
+    } else {
+      applyTheme('dark');
+      applyCaretStyle('line');
+      applySoundPack('thock');
+      applyGhostMode('off');
+    }
+    renderHistory(Storage.getHistory());
+    resetGame();
   }
 
   return {
+    state,
+    init,
     resetGame,
-    setDuration,
     handleInput,
     focusInput,
     updateCaretPosition,
-    getStatus
+    updateGhostCaret,
+    updateGhostBadge,
+    applyTheme,
+    applyCaretStyle,
+    applySoundPack,
+    applyGhostMode,
+    persistPrefs,
+    renderHistory
   };
 };

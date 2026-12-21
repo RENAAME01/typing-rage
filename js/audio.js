@@ -1,15 +1,23 @@
-// Synthesized keystroke feedback using the Web Audio API
+// Synthesized mechanical sound packs using the Web Audio API
 window.TypingRush = window.TypingRush || {};
 
 window.TypingRush.Audio = (function () {
   'use strict';
 
   let audioCtx = null;
-  let enabled = true;
+  let currentPack = 'thock';
+
+  function setPack(pack) {
+    const valid = ['thock', 'clicky', 'soft', 'off'];
+    currentPack = valid.includes(pack) ? pack : 'thock';
+  }
+
+  function getPack() {
+    return currentPack;
+  }
 
   function playKeySound(isError) {
-    if (!enabled) return;
-
+    if (currentPack === 'off') return;
     try {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -24,35 +32,44 @@ window.TypingRush.Audio = (function () {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
 
-      osc.type = isError ? 'sawtooth' : 'triangle';
-      osc.frequency.setValueAtTime(isError ? 160 : 420 + Math.random() * 45, now);
-      osc.frequency.exponentialRampToValueAtTime(isError ? 95 : 140, now + 0.045);
-
-      gain.gain.setValueAtTime(isError ? 0.06 : 0.045, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      if (isError) {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(155, now);
+        osc.frequency.exponentialRampToValueAtTime(88, now + 0.05);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      } else if (currentPack === 'thock') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240 + Math.random() * 30, now);
+        osc.frequency.exponentialRampToValueAtTime(82, now + 0.05);
+        gain.gain.setValueAtTime(0.075, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      } else if (currentPack === 'clicky') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(920 + Math.random() * 140, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.028);
+        gain.gain.setValueAtTime(0.032, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380 + Math.random() * 40, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.035);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      }
 
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-
       osc.start(now);
-      osc.stop(now + 0.055);
+      osc.stop(now + 0.06);
     } catch (e) {
-      // Ignore Web Audio errors when autoplay is blocked
+      // Ignore audio autoplay restrictions
     }
   }
 
-  function toggle() {
-    enabled = !enabled;
-    return enabled;
-  }
-
-  function isEnabled() {
-    return enabled;
-  }
-
   return {
-    playKeySound,
-    toggle,
-    isEnabled
+    setPack,
+    getPack,
+    playKeySound
   };
 })();

@@ -1,4 +1,4 @@
-// Safe localStorage wrapper for persisting personal best WPM scores
+// Safe localStorage persistence for preferences, best WPM, and recent runs
 window.TypingRush = window.TypingRush || {};
 
 window.TypingRush.Storage = (function () {
@@ -6,25 +6,78 @@ window.TypingRush.Storage = (function () {
 
   const { CONFIG } = window.TypingRush;
 
-  function getBestWpm(duration) {
+  function loadPrefs() {
     try {
-      const val = localStorage.getItem(CONFIG.storagePrefix + duration);
+      const raw = localStorage.getItem(CONFIG.prefsKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function savePrefs(prefs) {
+    try {
+      localStorage.setItem(CONFIG.prefsKey, JSON.stringify(prefs));
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function getBestWpm(modeKey) {
+    try {
+      const val = localStorage.getItem(CONFIG.storagePrefix + modeKey);
       return val ? parseInt(val, 10) || 0 : 0;
     } catch (e) {
       return 0;
     }
   }
 
-  function saveBestWpm(duration, wpm) {
+  function saveBestWpm(modeKey, wpm) {
     try {
-      localStorage.setItem(CONFIG.storagePrefix + duration, String(wpm));
+      localStorage.setItem(CONFIG.storagePrefix + modeKey, String(wpm));
     } catch (e) {
-      // Ignore storage restrictions
+      // Ignore storage errors
     }
   }
 
+  function getHistory() {
+    try {
+      const raw = localStorage.getItem(CONFIG.historyKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function addHistoryEntry(entry) {
+    const list = getHistory();
+    list.unshift(entry);
+    const trimmed = list.slice(0, CONFIG.maxHistoryItems);
+    try {
+      localStorage.setItem(CONFIG.historyKey, JSON.stringify(trimmed));
+    } catch (e) {
+      // Ignore storage errors
+    }
+    return trimmed;
+  }
+
+  function clearHistory() {
+    try {
+      localStorage.removeItem(CONFIG.historyKey);
+    } catch (e) {
+      // Ignore storage errors
+    }
+    return [];
+  }
+
   return {
+    loadPrefs,
+    savePrefs,
     getBestWpm,
-    saveBestWpm
+    saveBestWpm,
+    getHistory,
+    addHistoryEntry,
+    clearHistory
   };
 })();

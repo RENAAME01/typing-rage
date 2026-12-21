@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,31 +10,46 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="flex flex-col min-h-screen selection:bg-amber-500/30 selection:text-amber-200">
+<body class="flex flex-col min-h-screen selection:bg-amber-500/30">
 
   <!-- Header -->
-  <header class="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex items-center justify-between gap-3">
+  <header class="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-mono-code font-semibold text-sm">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-accent font-mono-code font-semibold text-sm">
         TR
       </div>
       <div>
-        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100 leading-none">TypingRush</h1>
-        <p class="text-[11px] text-slate-500 mt-0.5">Base Typing Game</p>
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-main leading-none">TypingRush</h1>
+        <p class="text-[11px] text-dim mt-0.5">Speed &amp; Accuracy Trainer</p>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
-      <!-- Time selector -->
-      <div class="flex items-center bg-[#161922] border border-slate-800 rounded-lg p-1 gap-1" role="group" aria-label="Test duration">
-        <button type="button" data-time="15" class="time-btn px-2.5 py-1 text-xs font-medium rounded-md border border-transparent text-slate-400 hover:text-slate-200 transition">15s</button>
-        <button type="button" data-time="30" class="time-btn active px-2.5 py-1 text-xs font-medium rounded-md border border-transparent text-slate-400 hover:text-slate-200 transition">30s</button>
-        <button type="button" data-time="60" class="time-btn px-2.5 py-1 text-xs font-medium rounded-md border border-transparent text-slate-400 hover:text-slate-200 transition">60s</button>
-      </div>
+      <!-- Customize Drawer Toggle -->
+      <button type="button" id="customize-toggle" aria-expanded="false" aria-controls="customize-drawer"
+        class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg surface-card text-sub hover:text-main text-xs font-medium cursor-pointer">
+        <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="hidden sm:inline">Customize</span>
+      </button>
 
-      <!-- Sound Toggle -->
-      <button type="button" id="sound-toggle" aria-label="Toggle key sound" title="Toggle key sound"
-        class="p-2 rounded-lg bg-[#161922] border border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition">
+      <!-- Dark / Light Quick Toggle -->
+      <button type="button" id="theme-toggle" aria-label="Toggle dark or light mode" title="Quick Dark / Light Toggle"
+        class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg surface-card text-sub hover:text-main text-xs font-medium cursor-pointer">
+        <svg id="theme-icon-sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+        </svg>
+        <svg id="theme-icon-moon" class="w-4 h-4 text-slate-700 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </svg>
+        <span id="theme-label" class="hidden sm:inline">Dark</span>
+      </button>
+
+      <!-- Sound Quick Toggle -->
+      <button type="button" id="sound-toggle" aria-label="Toggle key sound" title="Mute / Unmute Sound"
+        class="p-2 rounded-lg surface-card text-sub hover:text-main cursor-pointer">
         <svg id="sound-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
@@ -48,131 +63,334 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center py-4">
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center py-3">
+
+    <!-- Collapsible Customize Drawer (Themes, Caret, Sound Pack, Ghost Pacemaker) -->
+    <section id="customize-drawer" class="hidden surface-card rounded-xl p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <!-- Theme Picker -->
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-dim font-semibold mb-1.5">Theme</div>
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Theme selection">
+          <button type="button" data-theme-choice="dark" class="theme-choice-btn pill-btn active px-2 py-1 rounded-md cursor-pointer">Dark</button>
+          <button type="button" data-theme-choice="light" class="theme-choice-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Light</button>
+          <button type="button" data-theme-choice="nord" class="theme-choice-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Nord</button>
+          <button type="button" data-theme-choice="matrix" class="theme-choice-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Matrix</button>
+          <button type="button" data-theme-choice="dracula" class="theme-choice-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Dracula</button>
+        </div>
+      </div>
+
+      <!-- Caret Style -->
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-dim font-semibold mb-1.5">Caret Style</div>
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Caret style">
+          <button type="button" data-caret="line" class="caret-btn pill-btn active px-2 py-1 rounded-md cursor-pointer">Line</button>
+          <button type="button" data-caret="block" class="caret-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Block</button>
+          <button type="button" data-caret="underline" class="caret-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Underline</button>
+        </div>
+      </div>
+
+      <!-- Sound Pack -->
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-dim font-semibold mb-1.5">Sound Pack</div>
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Sound pack">
+          <button type="button" data-sound="thock" class="sound-pack-btn pill-btn active px-2 py-1 rounded-md cursor-pointer">Thock</button>
+          <button type="button" data-sound="clicky" class="sound-pack-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Clicky</button>
+          <button type="button" data-sound="soft" class="sound-pack-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Soft</button>
+          <button type="button" data-sound="off" class="sound-pack-btn pill-btn px-2 py-1 rounded-md cursor-pointer">Off</button>
+        </div>
+      </div>
+
+      <!-- Ghost / Pacemaker Caret -->
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-dim font-semibold mb-1.5">Ghost Pacemaker</div>
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Ghost pacemaker speed">
+          <button type="button" data-ghost="off" class="ghost-btn pill-btn active px-2 py-1 rounded-md cursor-pointer">Off</button>
+          <button type="button" data-ghost="pb" class="ghost-btn pill-btn px-2 py-1 rounded-md cursor-pointer">PB</button>
+          <button type="button" data-ghost="50" class="ghost-btn pill-btn px-2 py-1 rounded-md cursor-pointer">50</button>
+          <button type="button" data-ghost="75" class="ghost-btn pill-btn px-2 py-1 rounded-md cursor-pointer">75</button>
+          <button type="button" data-ghost="100" class="ghost-btn pill-btn px-2 py-1 rounded-md cursor-pointer">100</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode & Modifiers Toolbar -->
+    <div class="surface-card rounded-xl px-3 py-2 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Mode Selector -->
+      <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Game mode">
+        <button type="button" data-mode="time" class="mode-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Time</button>
+        <button type="button" data-mode="words" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Words</button>
+        <button type="button" data-mode="quote" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Quote</button>
+        <button type="button" data-mode="code" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Code</button>
+        <button type="button" data-mode="custom" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Custom</button>
+      </div>
+
+      <!-- Modifiers (Time & Words modes) -->
+      <div id="modifier-group" class="flex items-center gap-1">
+        <button type="button" id="mod-punctuation" class="pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">@ punctuation</button>
+        <button type="button" id="mod-numbers" class="pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer"># numbers</button>
+      </div>
+
+      <!-- Context-sensitive Sub-options -->
+      <div class="flex items-center gap-1">
+        <div id="opts-time" class="flex items-center gap-1" role="group" aria-label="Test duration">
+          <button type="button" data-time="15" class="time-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">15s</button>
+          <button type="button" data-time="30" class="time-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">30s</button>
+          <button type="button" data-time="60" class="time-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">60s</button>
+        </div>
+
+        <div id="opts-words" class="hidden flex items-center gap-1" role="group" aria-label="Word count">
+          <button type="button" data-words="10" class="words-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">10</button>
+          <button type="button" data-words="25" class="words-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">25</button>
+          <button type="button" data-words="50" class="words-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">50</button>
+        </div>
+
+        <div id="opts-quote" class="hidden flex items-center gap-1" role="group" aria-label="Quote length">
+          <button type="button" data-quote="short" class="quote-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Short</button>
+          <button type="button" data-quote="medium" class="quote-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Medium</button>
+          <button type="button" data-quote="all" class="quote-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">All</button>
+        </div>
+
+        <div id="opts-code" class="hidden flex items-center gap-1" role="group" aria-label="Code language">
+          <button type="button" data-code="js" class="code-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">JS</button>
+          <button type="button" data-code="python" class="code-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Python</button>
+          <button type="button" data-code="html" class="code-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">HTML</button>
+        </div>
+
+        <div id="opts-custom" class="hidden flex items-center gap-1">
+          <button type="button" id="edit-custom-btn" class="pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Edit Text</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Text Editor Panel (Shown when editing Custom mode text) -->
+    <section id="custom-text-panel" class="hidden surface-card rounded-xl p-4 mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <label for="custom-textarea" class="text-xs font-semibold uppercase tracking-wider text-sub">Paste or Write Custom Practice Text</label>
+        <button type="button" id="close-custom-btn" class="text-xs text-dim hover:text-main cursor-pointer">Cancel</button>
+      </div>
+      <textarea id="custom-textarea" rows="3"
+        class="w-full rounded-lg surface-elevated p-3 text-sm font-mono-code text-main focus:outline-none focus:border-amber-500/60"
+        placeholder="Paste any paragraph or practice drill here..."></textarea>
+      <div class="mt-2.5 flex items-center justify-between gap-2">
+        <span id="custom-text-error" class="text-xs text-rose-400 hidden">Please enter at least 3 words.</span>
+        <button type="button" id="apply-custom-btn"
+          class="ml-auto px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+          Apply &amp; Start
+        </button>
+      </div>
+    </section>
 
     <!-- Live Stats Bar -->
-    <div id="live-stats" class="grid grid-cols-3 gap-3 mb-5">
-      <div class="bg-[#161922] border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col">
-        <span class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Time</span>
-        <span id="stat-time" class="text-2xl sm:text-3xl font-mono-code font-semibold text-amber-400 mt-0.5">30</span>
+    <div id="live-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+      <div class="surface-card rounded-xl px-4 py-3 flex flex-col">
+        <span id="stat-primary-label" class="text-[11px] uppercase tracking-wider text-dim font-medium">Time</span>
+        <span id="stat-time" class="text-2xl sm:text-3xl font-mono-code font-semibold text-accent mt-0.5">30</span>
       </div>
-      <div class="bg-[#161922] border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col">
-        <span class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">WPM</span>
-        <span id="stat-wpm" class="text-2xl sm:text-3xl font-mono-code font-semibold text-slate-100 mt-0.5">0</span>
+      <div class="surface-card rounded-xl px-4 py-3 flex flex-col">
+        <span class="text-[11px] uppercase tracking-wider text-dim font-medium">WPM</span>
+        <span id="stat-wpm" class="text-2xl sm:text-3xl font-mono-code font-semibold text-main mt-0.5">0</span>
       </div>
-      <div class="bg-[#161922] border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col">
-        <span class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Accuracy</span>
-        <span id="stat-acc" class="text-2xl sm:text-3xl font-mono-code font-semibold text-slate-100 mt-0.5">100%</span>
+      <div class="surface-card rounded-xl px-4 py-3 flex flex-col">
+        <span class="text-[11px] uppercase tracking-wider text-dim font-medium">Accuracy</span>
+        <span id="stat-acc" class="text-2xl sm:text-3xl font-mono-code font-semibold text-main mt-0.5">100%</span>
+      </div>
+      <div class="surface-card rounded-xl px-4 py-3 flex flex-col">
+        <span class="text-[11px] uppercase tracking-wider text-dim font-medium">Streak</span>
+        <span id="stat-streak" class="text-2xl sm:text-3xl font-mono-code font-semibold text-emerald-500 mt-0.5">0</span>
       </div>
     </div>
 
     <!-- Typing Stage -->
-    <section id="typing-stage" class="relative bg-[#161922] border border-slate-800/90 rounded-2xl p-5 sm:p-8 shadow-xl">
-      <input
-        id="typing-input"
-        type="text"
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        aria-label="Typing input"
-      />
-
-      <!-- Words Viewport -->
-      <div id="words-viewport" tabindex="0" role="textbox" aria-label="Type the displayed words">
-        <div id="caret" class="blink"></div>
-        <div id="words-container" class="font-mono-code"></div>
+    <section id="typing-stage" class="relative surface-card rounded-2xl overflow-hidden shadow-lg">
+      <!-- Top Progress Bar -->
+      <div class="w-full h-1 bg-slate-500/15">
+        <div id="progress-bar" class="h-full w-0"></div>
       </div>
 
-      <!-- Focus Prompt Overlay -->
-      <div id="focus-overlay" class="hidden absolute inset-0 rounded-2xl blur-overlay flex items-center justify-center cursor-pointer z-20 transition-opacity">
-        <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/90 border border-slate-700 text-slate-200 text-sm font-medium shadow-lg">
-          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
-          </svg>
-          <span>Click or tap here to focus &amp; type</span>
-        </div>
-      </div>
+      <div class="p-5 sm:p-8 relative">
+        <input
+          id="typing-input"
+          type="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Typing input"
+        />
 
-      <!-- Bottom Hint Bar -->
-      <div class="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-        <div class="flex items-center gap-2">
-          <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
-          <span id="status-text">Start typing to begin the timer</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="hidden sm:inline">Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-code text-[11px]">Tab</kbd> to restart</span>
-          <button type="button" id="restart-btn"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 font-medium transition cursor-pointer">
+        <!-- Active Indicators Row (Caps Lock / Ghost Pace / Drill Mode) -->
+        <div id="stage-badges" class="flex flex-wrap items-center gap-2 mb-3 empty:hidden">
+          <div id="capslock-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/35 text-accent text-xs font-medium">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
             </svg>
-            <span>Restart</span>
-          </button>
+            <span>Caps Lock is ON</span>
+          </div>
+          <div id="ghost-active-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-500/35 text-sky-400 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span id="ghost-badge-text">Ghost: 60 WPM</span>
+          </div>
+          <div id="drill-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-500/35 text-rose-400 text-xs font-medium">
+            <span>Missed Words Drill</span>
+          </div>
+        </div>
+
+        <!-- Words Viewport -->
+        <div id="words-viewport" tabindex="0" role="textbox" aria-label="Type the displayed words">
+          <div id="ghost-caret" class="hidden" data-label="Ghost"></div>
+          <div id="caret" class="caret-line blink"></div>
+          <div id="words-container" class="font-mono-code"></div>
+        </div>
+
+        <!-- Quote / Code Caption -->
+        <div id="quote-author" class="hidden mt-3 text-xs text-dim italic"></div>
+
+        <!-- Focus Prompt Overlay -->
+        <div id="focus-overlay" class="hidden absolute inset-0 blur-overlay flex items-center justify-center cursor-pointer z-20 transition-opacity">
+          <div class="flex items-center gap-2 px-4 py-2 rounded-full surface-card text-main text-sm font-medium shadow-lg">
+            <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+            </svg>
+            <span>Click or tap here to focus &amp; type</span>
+          </div>
+        </div>
+
+        <!-- Bottom Hint Bar inside Stage -->
+        <div class="mt-6 pt-4 border-t border-slate-500/15 flex flex-wrap items-center justify-between gap-3 text-xs text-dim">
+          <div class="flex items-center gap-2">
+            <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="status-text">Start typing to begin the timer</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline">Press <kbd class="px-1.5 py-0.5 rounded kbd-chip font-mono-code text-[11px]">Tab</kbd> to restart</span>
+            <button type="button" id="restart-btn"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg surface-elevated hover:border-amber-500/40 text-main font-medium transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Restart</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Results Card -->
-    <section id="results-panel" class="hidden bg-[#161922] border border-slate-800/90 rounded-2xl p-6 sm:p-8 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <section id="results-panel" class="hidden surface-card rounded-2xl p-6 sm:p-8 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-          <span class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Session Complete</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-100 mt-0.5">Your Typing Results</h2>
+          <span id="res-mode-label" class="text-xs uppercase tracking-wider text-accent font-semibold">30s — Complete</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-main mt-0.5">Your Typing Results</h2>
         </div>
-        <div id="new-best-badge" class="hidden px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
-          New Personal Best!
+        <div class="flex items-center gap-2">
+          <div id="ghost-result-badge" class="hidden px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-400 text-xs font-semibold"></div>
+          <div id="new-best-badge" class="hidden px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-accent text-xs font-semibold">
+            New Personal Best!
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div class="bg-[#1e2230] rounded-xl p-4 border border-slate-800">
-          <div class="text-xs text-slate-400">WPM</div>
-          <div id="res-wpm" class="text-3xl font-mono-code font-bold text-amber-400 mt-1">0</div>
+      <!-- Primary Metrics -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        <div class="surface-elevated rounded-xl p-4">
+          <div class="text-xs text-sub">Net WPM</div>
+          <div id="res-wpm" class="text-3xl font-mono-code font-bold text-accent mt-1">0</div>
         </div>
-        <div class="bg-[#1e2230] rounded-xl p-4 border border-slate-800">
-          <div class="text-xs text-slate-400">Accuracy</div>
-          <div id="res-acc" class="text-3xl font-mono-code font-bold text-slate-100 mt-1">0%</div>
+        <div class="surface-elevated rounded-xl p-4">
+          <div class="text-xs text-sub">Accuracy</div>
+          <div id="res-acc" class="text-3xl font-mono-code font-bold text-main mt-1">0%</div>
         </div>
-        <div class="bg-[#1e2230] rounded-xl p-4 border border-slate-800">
-          <div class="text-xs text-slate-400">Characters</div>
-          <div id="res-chars" class="text-xl sm:text-2xl font-mono-code font-bold text-slate-100 mt-1.5">
-            <span id="res-correct" class="text-emerald-400">0</span>
-            <span class="text-slate-600">/</span>
-            <span id="res-incorrect" class="text-rose-400">0</span>
+        <div class="surface-elevated rounded-xl p-4">
+          <div class="text-xs text-sub">Raw WPM</div>
+          <div id="res-raw" class="text-3xl font-mono-code font-bold text-main mt-1">0</div>
+        </div>
+        <div class="surface-elevated rounded-xl p-4">
+          <div class="text-xs text-sub">Consistency</div>
+          <div id="res-consistency" class="text-3xl font-mono-code font-bold text-main mt-1">0%</div>
+        </div>
+      </div>
+
+      <!-- WPM Progression SVG Chart -->
+      <div class="surface-elevated rounded-xl p-4 mb-5">
+        <div class="flex items-center justify-between text-xs text-sub mb-2">
+          <span class="font-medium">WPM Over Time</span>
+          <span id="chart-peak-label" class="font-mono-code text-dim">Peak: 0 WPM</span>
+        </div>
+        <div class="w-full h-28">
+          <svg id="wpm-chart" class="w-full h-full" viewBox="0 0 600 120" preserveAspectRatio="none" aria-label="WPM progression chart"></svg>
+        </div>
+      </div>
+
+      <!-- Weak Keys & Keyboard Mistake Heatmap -->
+      <div class="surface-elevated rounded-xl p-4 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-medium text-sub">Weak Keys Heatmap</span>
+          <span id="weak-keys-summary" class="text-xs font-mono-code text-dim">Flawless — 0 missed keys</span>
+        </div>
+        <div id="keyboard-heatmap" class="flex flex-col items-center gap-1.5 overflow-x-auto py-1"></div>
+      </div>
+
+      <!-- Secondary Details -->
+      <div class="grid grid-cols-3 gap-3 mb-6 text-center sm:text-left">
+        <div class="surface-elevated rounded-xl px-3.5 py-2.5">
+          <div class="text-[11px] text-dim">Characters</div>
+          <div id="res-chars" class="text-base sm:text-lg font-mono-code font-semibold mt-0.5">
+            <span id="res-correct" class="text-emerald-500">0</span>
+            <span class="text-dim">/</span>
+            <span id="res-incorrect" class="text-rose-500">0</span>
           </div>
         </div>
-        <div class="bg-[#1e2230] rounded-xl p-4 border border-slate-800">
-          <div class="text-xs text-slate-400">Best WPM</div>
-          <div id="res-best" class="text-3xl font-mono-code font-bold text-slate-100 mt-1">0</div>
+        <div class="surface-elevated rounded-xl px-3.5 py-2.5">
+          <div class="text-[11px] text-dim">Max Streak</div>
+          <div id="res-streak" class="text-base sm:text-lg font-mono-code font-semibold text-main mt-0.5">0</div>
+        </div>
+        <div class="surface-elevated rounded-xl px-3.5 py-2.5">
+          <div class="text-[11px] text-dim">Best WPM</div>
+          <div id="res-best" class="text-base sm:text-lg font-mono-code font-semibold text-accent mt-0.5">0</div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-xs text-slate-500">
-          Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-code text-[11px]">Enter</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-code text-[11px]">Tab</kbd> for a quick rematch.
+        <p class="text-xs text-dim">
+          Tip: Press <kbd class="px-1.5 py-0.5 rounded kbd-chip font-mono-code text-[11px]">Enter</kbd> or <kbd class="px-1.5 py-0.5 rounded kbd-chip font-mono-code text-[11px]">Tab</kbd> for a quick rematch.
         </p>
-        <button type="button" id="play-again-btn"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition cursor-pointer shadow-lg shadow-amber-500/20">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Play Again</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="practice-missed-btn"
+            class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl surface-elevated hover:border-rose-400/50 text-rose-400 font-semibold text-sm transition cursor-pointer">
+            <span>Practice Missed Words</span>
+          </button>
+          <button type="button" id="play-again-btn"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition cursor-pointer shadow-lg shadow-amber-500/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Play Again</span>
+          </button>
+        </div>
       </div>
+    </section>
+
+    <!-- Recent Session History -->
+    <section id="history-panel" class="hidden mt-4 surface-card rounded-xl p-4">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-dim">Recent Runs</span>
+        <button type="button" id="clear-history-btn" class="text-xs text-dim hover:text-rose-400 transition cursor-pointer">Clear</button>
+      </div>
+      <div id="history-list" class="grid grid-cols-1 sm:grid-cols-5 gap-2"></div>
     </section>
   </main>
 
   <!-- Footer -->
-  <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-slate-600">
-    <span>Best WPM (<span id="footer-duration">30</span>s): <strong id="footer-best" class="text-slate-400 font-mono-code">0</strong></span>
-    <span>TypingRush v1.0.0</span>
+  <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-dim">
+    <span>Best WPM (<span id="footer-duration">30s</span>): <strong id="footer-best" class="text-sub font-mono-code">0</strong></span>
+    <span>TypingRush v1.2.0</span>
   </footer>
 
-  <!-- Modular scripts (works directly via file:// or any static server) -->
+  <!-- Modular scripts (works via file:// or any static host) -->
   <script defer src="js/config.js"></script>
-  <script defer src="js/audio.js"></script>
   <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/charts.js"></script>
   <script defer src="js/engine.js"></script>
   <script defer src="js/main.js"></script>
 </body>

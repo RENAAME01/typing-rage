@@ -1,44 +1,95 @@
-// Entry point: DOM wiring and UI event bindings
+// Entry point: DOM bindings and user interaction handlers
 (function () {
   'use strict';
 
-  const { Audio, createEngine } = window.TypingRush;
+  const { Storage, Audio, createEngine } = window.TypingRush;
 
   const dom = {
-    timeButtons: document.querySelectorAll('.time-btn'),
+    customizeToggle: document.getElementById('customize-toggle'),
+    customizeDrawer: document.getElementById('customize-drawer'),
+    themeChoiceBtns: document.querySelectorAll('.theme-choice-btn'),
+    caretBtns: document.querySelectorAll('.caret-btn'),
+    soundPackBtns: document.querySelectorAll('.sound-pack-btn'),
+    ghostBtns: document.querySelectorAll('.ghost-btn'),
+    themeToggle: document.getElementById('theme-toggle'),
+    themeIconSun: document.getElementById('theme-icon-sun'),
+    themeIconMoon: document.getElementById('theme-icon-moon'),
+    themeLabel: document.getElementById('theme-label'),
     soundToggle: document.getElementById('sound-toggle'),
     soundIconOn: document.getElementById('sound-icon-on'),
     soundIconOff: document.getElementById('sound-icon-off'),
+    modeButtons: document.querySelectorAll('.mode-btn'),
+    timeButtons: document.querySelectorAll('.time-btn'),
+    wordsButtons: document.querySelectorAll('.words-btn'),
+    quoteButtons: document.querySelectorAll('.quote-btn'),
+    codeButtons: document.querySelectorAll('.code-btn'),
+    optsTime: document.getElementById('opts-time'),
+    optsWords: document.getElementById('opts-words'),
+    optsQuote: document.getElementById('opts-quote'),
+    optsCode: document.getElementById('opts-code'),
+    optsCustom: document.getElementById('opts-custom'),
+    editCustomBtn: document.getElementById('edit-custom-btn'),
+    customTextPanel: document.getElementById('custom-text-panel'),
+    customTextarea: document.getElementById('custom-textarea'),
+    customTextError: document.getElementById('custom-text-error'),
+    applyCustomBtn: document.getElementById('apply-custom-btn'),
+    closeCustomBtn: document.getElementById('close-custom-btn'),
+    modifierGroup: document.getElementById('modifier-group'),
+    modPunctuation: document.getElementById('mod-punctuation'),
+    modNumbers: document.getElementById('mod-numbers'),
+    statPrimaryLabel: document.getElementById('stat-primary-label'),
     statTime: document.getElementById('stat-time'),
     statWpm: document.getElementById('stat-wpm'),
     statAcc: document.getElementById('stat-acc'),
+    statStreak: document.getElementById('stat-streak'),
+    progressBar: document.getElementById('progress-bar'),
+    capslockBadge: document.getElementById('capslock-badge'),
+    ghostActiveBadge: document.getElementById('ghost-active-badge'),
+    ghostBadgeText: document.getElementById('ghost-badge-text'),
+    drillBadge: document.getElementById('drill-badge'),
     typingStage: document.getElementById('typing-stage'),
     wordsViewport: document.getElementById('words-viewport'),
     wordsContainer: document.getElementById('words-container'),
+    quoteAuthor: document.getElementById('quote-author'),
     caret: document.getElementById('caret'),
+    ghostCaret: document.getElementById('ghost-caret'),
     typingInput: document.getElementById('typing-input'),
     focusOverlay: document.getElementById('focus-overlay'),
     statusDot: document.getElementById('status-dot'),
     statusText: document.getElementById('status-text'),
     restartBtn: document.getElementById('restart-btn'),
     resultsPanel: document.getElementById('results-panel'),
+    resModeLabel: document.getElementById('res-mode-label'),
+    ghostResultBadge: document.getElementById('ghost-result-badge'),
     newBestBadge: document.getElementById('new-best-badge'),
     resWpm: document.getElementById('res-wpm'),
     resAcc: document.getElementById('res-acc'),
+    resRaw: document.getElementById('res-raw'),
+    resConsistency: document.getElementById('res-consistency'),
+    wpmChart: document.getElementById('wpm-chart'),
+    chartPeakLabel: document.getElementById('chart-peak-label'),
+    weakKeysSummary: document.getElementById('weak-keys-summary'),
+    keyboardHeatmap: document.getElementById('keyboard-heatmap'),
     resCorrect: document.getElementById('res-correct'),
     resIncorrect: document.getElementById('res-incorrect'),
+    resStreak: document.getElementById('res-streak'),
     resBest: document.getElementById('res-best'),
+    practiceMissedBtn: document.getElementById('practice-missed-btn'),
     playAgainBtn: document.getElementById('play-again-btn'),
-    footerDuration: document.getElementById('footer-duration'),
+    historyPanel: document.getElementById('history-panel'),
+    historyList: document.getElementById('history-list'),
+    clearHistoryBtn: document.getElementById('clear-history-btn'),
+    footerMode: document.getElementById('footer-duration'),
     footerBest: document.getElementById('footer-best')
   };
 
   const engine = createEngine(dom);
+  const { state } = engine;
 
   dom.typingInput.addEventListener('input', engine.handleInput);
 
   dom.typingInput.addEventListener('blur', () => {
-    if (engine.getStatus() !== 'finished') {
+    if (state.status !== 'finished' && dom.customTextPanel.classList.contains('hidden')) {
       dom.focusOverlay.classList.remove('hidden');
     }
   });
@@ -50,22 +101,32 @@
   dom.wordsViewport.addEventListener('click', engine.focusInput);
   dom.focusOverlay.addEventListener('click', engine.focusInput);
 
+  function checkCapsLock(e) {
+    if (typeof e.getModifierState === 'function') {
+      dom.capslockBadge.classList.toggle('hidden', !e.getModifierState('CapsLock'));
+    }
+  }
+
   document.addEventListener('keydown', (e) => {
+    checkCapsLock(e);
+    if (document.activeElement === dom.customTextarea) return;
+
     if (e.key === 'Tab') {
       e.preventDefault();
       engine.resetGame();
       return;
     }
 
-    if (engine.getStatus() === 'finished' && e.key === 'Enter') {
+    if (state.status === 'finished' && e.key === 'Enter') {
       e.preventDefault();
       engine.resetGame();
       return;
     }
 
     if (
-      engine.getStatus() !== 'finished' &&
+      state.status !== 'finished' &&
       document.activeElement !== dom.typingInput &&
+      dom.customTextPanel.classList.contains('hidden') &&
       e.key.length === 1 &&
       !e.ctrlKey &&
       !e.metaKey &&
@@ -75,29 +136,188 @@
     }
   });
 
-  dom.restartBtn.addEventListener('click', engine.resetGame);
-  dom.playAgainBtn.addEventListener('click', engine.resetGame);
+  document.addEventListener('keyup', checkCapsLock);
 
-  dom.timeButtons.forEach((btn) => {
+  dom.restartBtn.addEventListener('click', () => engine.resetGame());
+  dom.playAgainBtn.addEventListener('click', () => engine.resetGame());
+
+  dom.practiceMissedBtn.addEventListener('click', () => {
+    state.drillWords = Array.from(new Set(state.missedWords));
+    engine.resetGame({ drill: true });
+  });
+
+  dom.customizeToggle.addEventListener('click', () => {
+    const isHidden = dom.customizeDrawer.classList.toggle('hidden');
+    dom.customizeToggle.setAttribute('aria-expanded', String(!isHidden));
+    engine.focusInput();
+  });
+
+  dom.themeToggle.addEventListener('click', () => {
+    engine.applyTheme(state.theme === 'light' ? 'dark' : 'light');
+    engine.focusInput();
+  });
+
+  dom.themeChoiceBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const duration = parseInt(btn.dataset.time, 10);
-      dom.timeButtons.forEach((b) => b.classList.toggle('active', b === btn));
-      engine.setDuration(duration);
+      engine.applyTheme(btn.dataset.themeChoice);
+      engine.focusInput();
+    });
+  });
+
+  dom.caretBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      engine.applyCaretStyle(btn.dataset.caret);
+      engine.focusInput();
     });
   });
 
   dom.soundToggle.addEventListener('click', () => {
-    const isOn = Audio.toggle();
-    dom.soundIconOn.classList.toggle('hidden', !isOn);
-    dom.soundIconOff.classList.toggle('hidden', isOn);
+    if (state.soundPack === 'off') {
+      engine.applySoundPack(state.lastActiveSoundPack || 'thock');
+    } else {
+      engine.applySoundPack('off');
+    }
+    engine.focusInput();
+  });
+
+  dom.soundPackBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      engine.applySoundPack(btn.dataset.sound);
+      Audio.playKeySound(false);
+      engine.focusInput();
+    });
+  });
+
+  dom.ghostBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      engine.applyGhostMode(btn.dataset.ghost);
+      if (state.status === 'idle') engine.updateGhostBadge();
+      else if (state.status === 'running') engine.resetGame();
+      engine.focusInput();
+    });
+  });
+
+  dom.modeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const newMode = btn.dataset.mode;
+      if (!newMode) return;
+      state.mode = newMode;
+      dom.modeButtons.forEach((b) => b.classList.toggle('active', b === btn));
+
+      if (newMode === 'custom') {
+        dom.customTextarea.value = state.customText;
+        dom.customTextError.classList.add('hidden');
+        dom.customTextPanel.classList.remove('hidden');
+        engine.resetGame();
+        dom.customTextarea.focus();
+      } else {
+        dom.customTextPanel.classList.add('hidden');
+        engine.resetGame();
+      }
+    });
+  });
+
+  dom.editCustomBtn.addEventListener('click', () => {
+    dom.customTextarea.value = state.customText;
+    dom.customTextError.classList.add('hidden');
+    dom.customTextPanel.classList.remove('hidden');
+    dom.customTextarea.focus();
+  });
+
+  dom.closeCustomBtn.addEventListener('click', () => {
+    dom.customTextPanel.classList.add('hidden');
+    engine.focusInput();
+  });
+
+  dom.applyCustomBtn.addEventListener('click', () => {
+    const text = dom.customTextarea.value.trim();
+    const words = text.split(/\s+/).filter(Boolean);
+    if (words.length < 3) {
+      dom.customTextError.classList.remove('hidden');
+      return;
+    }
+    dom.customTextError.classList.add('hidden');
+    state.customText = text;
+    engine.persistPrefs();
+    dom.customTextPanel.classList.add('hidden');
+    engine.resetGame();
+  });
+
+  dom.timeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const newDuration = parseInt(btn.dataset.time, 10);
+      if (!newDuration || newDuration === state.duration) {
+        engine.focusInput();
+        return;
+      }
+      state.duration = newDuration;
+      dom.timeButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      engine.resetGame();
+    });
+  });
+
+  dom.wordsButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const count = parseInt(btn.dataset.words, 10);
+      if (!count || count === state.wordTarget) {
+        engine.focusInput();
+        return;
+      }
+      state.wordTarget = count;
+      dom.wordsButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      engine.resetGame();
+    });
+  });
+
+  dom.quoteButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.quote;
+      if (!filter || filter === state.quoteFilter) {
+        engine.focusInput();
+        return;
+      }
+      state.quoteFilter = filter;
+      dom.quoteButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      engine.resetGame();
+    });
+  });
+
+  dom.codeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.code;
+      if (!lang || lang === state.codeLang) {
+        engine.focusInput();
+        return;
+      }
+      state.codeLang = lang;
+      dom.codeButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      engine.resetGame();
+    });
+  });
+
+  dom.modPunctuation.addEventListener('click', () => {
+    state.includePunctuation = !state.includePunctuation;
+    dom.modPunctuation.classList.toggle('active', state.includePunctuation);
+    engine.resetGame();
+  });
+
+  dom.modNumbers.addEventListener('click', () => {
+    state.includeNumbers = !state.includeNumbers;
+    dom.modNumbers.classList.toggle('active', state.includeNumbers);
+    engine.resetGame();
+  });
+
+  dom.clearHistoryBtn.addEventListener('click', () => {
+    engine.renderHistory(Storage.clearHistory());
     engine.focusInput();
   });
 
   window.addEventListener('resize', () => {
-    if (engine.getStatus() !== 'finished') {
+    if (state.status !== 'finished') {
       engine.updateCaretPosition();
+      engine.updateGhostCaret();
     }
   });
 
-  window.addEventListener('load', engine.resetGame);
+  window.addEventListener('load', engine.init);
 })();
