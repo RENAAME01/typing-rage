@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const { Storage, Audio, createEngine } = window.TypingRage;
+  const { Storage, Audio, Share, createEngine } = window.TypingRage;
 
   const dom = {
     customizeToggle: document.getElementById('customize-toggle'),
@@ -75,7 +75,15 @@
     resStreak: document.getElementById('res-streak'),
     resBest: document.getElementById('res-best'),
     practiceMissedBtn: document.getElementById('practice-missed-btn'),
+    sharePngBtn: document.getElementById('share-png-btn'),
     playAgainBtn: document.getElementById('play-again-btn'),
+    shareModal: document.getElementById('share-modal'),
+    shareCloseBtn: document.getElementById('share-close-btn'),
+    shareCanvas: document.getElementById('share-canvas'),
+    shareDownloadBtn: document.getElementById('share-download-btn'),
+    shareCopyImgBtn: document.getElementById('share-copy-img-btn'),
+    shareCopyTextBtn: document.getElementById('share-copy-text-btn'),
+    shareFeedback: document.getElementById('share-feedback'),
     historyPanel: document.getElementById('history-panel'),
     historyList: document.getElementById('history-list'),
     clearHistoryBtn: document.getElementById('clear-history-btn'),
@@ -107,8 +115,24 @@
     }
   }
 
+  function closeShareModal() {
+    if (dom.shareModal) dom.shareModal.classList.add('hidden');
+  }
+
+  function setShareFeedback(msg) {
+    if (!dom.shareFeedback) return;
+    dom.shareFeedback.textContent = msg;
+  }
+
   document.addEventListener('keydown', (e) => {
     checkCapsLock(e);
+    if (dom.shareModal && !dom.shareModal.classList.contains('hidden')) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeShareModal();
+      }
+      return;
+    }
     if (document.activeElement === dom.customTextarea) return;
 
     if (e.key === 'Tab') {
@@ -145,6 +169,37 @@
     state.drillWords = Array.from(new Set(state.missedWords));
     engine.resetGame({ drill: true });
   });
+
+  if (dom.sharePngBtn && dom.shareModal) {
+    dom.sharePngBtn.addEventListener('click', () => {
+      if (!state.lastResult) return;
+      Share.renderScoreCardCanvas(dom.shareCanvas, state.lastResult);
+      setShareFeedback('');
+      dom.shareModal.classList.remove('hidden');
+    });
+
+    dom.shareCloseBtn.addEventListener('click', closeShareModal);
+
+    dom.shareModal.addEventListener('click', (e) => {
+      if (e.target === dom.shareModal) closeShareModal();
+    });
+
+    dom.shareDownloadBtn.addEventListener('click', () => {
+      if (Share.downloadPng(dom.shareCanvas, state.lastResult)) {
+        setShareFeedback('PNG score card downloaded!');
+      }
+    });
+
+    dom.shareCopyImgBtn.addEventListener('click', async () => {
+      const res = await Share.copyImage(dom.shareCanvas);
+      setShareFeedback(res.message);
+    });
+
+    dom.shareCopyTextBtn.addEventListener('click', async () => {
+      const res = await Share.copyText(state.lastResult);
+      setShareFeedback(res.message);
+    });
+  }
 
   dom.customizeToggle.addEventListener('click', () => {
     const isHidden = dom.customizeDrawer.classList.toggle('hidden');

@@ -7,7 +7,7 @@
   <title>Typing Rage — Typing Game</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="apple-touch-icon" href="assets/favicon.svg" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="dist/output.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -212,6 +212,8 @@
         <input
           id="typing-input"
           type="text"
+          inputmode="text"
+          enterkeyhint="next"
           autocomplete="off"
           autocorrect="off"
           autocapitalize="off"
@@ -360,6 +362,13 @@
             class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl surface-elevated hover:border-rose-400/50 text-rose-400 font-semibold text-sm transition cursor-pointer">
             <span>Practice Missed Words</span>
           </button>
+          <button type="button" id="share-png-btn"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl surface-elevated hover:border-amber-500/50 text-main font-semibold text-sm transition cursor-pointer">
+            <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12" />
+            </svg>
+            <span>Share PNG</span>
+          </button>
           <button type="button" id="play-again-btn"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition cursor-pointer shadow-lg shadow-amber-500/20">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -381,10 +390,54 @@
     </section>
   </main>
 
+  <!-- Shareable PNG Score Card Modal -->
+  <div id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="surface-card rounded-2xl w-full max-w-2xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 id="share-modal-title" class="text-base sm:text-lg font-bold text-main">Share Score Card</h3>
+          <p class="text-xs text-dim">1200×630 PNG styled with your active theme</p>
+        </div>
+        <button type="button" id="share-close-btn" aria-label="Close share modal"
+          class="p-2 rounded-lg surface-elevated text-sub hover:text-main cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="rounded-xl overflow-hidden border border-slate-500/20 bg-black/20 mb-4">
+        <canvas id="share-canvas" width="1200" height="630" class="w-full h-auto block"></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="share-feedback" class="text-xs text-accent min-h-[1rem]"></span>
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <button type="button" id="share-copy-text-btn"
+            class="px-3.5 py-2 rounded-xl surface-elevated hover:border-amber-500/40 text-main text-xs font-semibold transition cursor-pointer">
+            Copy Text
+          </button>
+          <button type="button" id="share-copy-img-btn"
+            class="px-3.5 py-2 rounded-xl surface-elevated hover:border-amber-500/40 text-main text-xs font-semibold transition cursor-pointer">
+            Copy Image
+          </button>
+          <button type="button" id="share-download-btn"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Download PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-dim">
     <span>Best WPM (<span id="footer-duration">30s</span>): <strong id="footer-best" class="text-sub font-mono-code">0</strong></span>
-    <span>Typing Rage v1.2.0</span>
+    <span>Typing Rage v1.3.0</span>
   </footer>
 
   <!-- Modular scripts (works via file:// or any static host) -->
@@ -392,6 +445,7 @@
   <script defer src="js/storage.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/charts.js"></script>
+  <script defer src="js/share.js"></script>
   <script defer src="js/engine.js"></script>
   <script defer src="js/main.js"></script>
 </body>

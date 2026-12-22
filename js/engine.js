@@ -495,17 +495,36 @@ window.TypingRage.createEngine = function (dom) {
       Storage.saveBestWpm(modeKey, bestWpm);
     }
 
+    let ghostText = '';
     if (state.activeGhostWpm > 0) {
       const diff = wpm - state.activeGhostWpm;
-      dom.ghostResultBadge.textContent = diff >= 0
+      ghostText = diff >= 0
         ? `Beat Ghost (+${diff} WPM)`
         : `Behind Ghost (${diff} WPM)`;
+      dom.ghostResultBadge.textContent = ghostText;
       dom.ghostResultBadge.classList.remove('hidden');
     } else {
       dom.ghostResultBadge.classList.add('hidden');
     }
 
-    dom.resModeLabel.textContent = `${getModeDisplayName()} — Complete`;
+    const modeLabel = getModeDisplayName();
+    state.lastResult = {
+      modeLabel,
+      wpm,
+      rawWpm,
+      accuracy,
+      consistency,
+      correct,
+      incorrect,
+      maxStreak: state.maxStreak,
+      bestWpm,
+      isNewBest,
+      ghostText,
+      wpmTimeline: state.wpmTimeline.slice(),
+      dateLabel: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    };
+
+    dom.resModeLabel.textContent = `${modeLabel} — Complete`;
     dom.resWpm.textContent = String(wpm);
     dom.resAcc.textContent = `${accuracy}%`;
     dom.resRaw.textContent = String(rawWpm);
@@ -524,7 +543,7 @@ window.TypingRage.createEngine = function (dom) {
     Charts.renderKeyboardHeatmap(dom.keyboardHeatmap, dom.weakKeysSummary, state.mistakeCounts);
 
     const updatedHistory = Storage.addHistoryEntry({
-      mode: getModeDisplayName(),
+      mode: modeLabel,
       wpm,
       acc: accuracy
     });
@@ -706,6 +725,9 @@ window.TypingRage.createEngine = function (dom) {
         state.streak = 0;
         state.missedWords.push(target);
         Audio.playKeySound(true);
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate(20); } catch (_) {}
+        }
       }
 
       state.wordIndex++;
@@ -739,8 +761,14 @@ window.TypingRage.createEngine = function (dom) {
       const isMatch = newCharIdx < target.length && typedChar === expectedChar;
 
       state.totalKeystrokes++;
-      if (isMatch) state.correctKeystrokes++;
-      else recordMistakeChar(expectedChar || target[target.length - 1]);
+      if (isMatch) {
+        state.correctKeystrokes++;
+      } else {
+        recordMistakeChar(expectedChar || target[target.length - 1]);
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate(14); } catch (_) {}
+        }
+      }
       Audio.playKeySound(!isMatch);
     } else if (clamped.length < prevLen) {
       Audio.playKeySound(false);

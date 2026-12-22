@@ -10,8 +10,9 @@ A clean, fast, minimalist browser typing speed and accuracy trainer built with v
 - **Word Modifiers:** Toggle `@ punctuation` and `# numbers` in Time and Words modes.
 - **Ghost Pacemaker Caret:** Race a live translucent ghost cursor set to your Personal Best (`PB`) or `50` / `75` / `100 WPM`.
 - **Deep Post-Round Analytics:** Net WPM, Raw WPM, Accuracy %, Consistency %, second-by-second SVG WPM chart, and Recent Runs history.
+- **Shareable PNG Score Card:** Generate a `1200×630` theme-matched PNG card on the results screen with **Download PNG**, **Copy Image**, and **Copy Text**.
 - **Weak Keys Heatmap & Drill:** Visual QWERTY keyboard heatmap highlighting missed keys plus a one-click **Practice Missed Words** drill.
-- **Full Customization:** 5 themes (`Dark`, `Light`, `Nord`, `Matrix`, `Dracula`), 3 caret styles (`Line`, `Block`, `Underline`), and 4 Web Audio sound packs (`Thock`, `Clicky`, `Soft`, `Off`).
+- **Full Customization & Offline Support:** 5 themes (`Dark`, `Light`, `Nord`, `Matrix`, `Dracula`), 3 caret styles (`Line`, `Block`, `Underline`), 4 Web Audio sound packs (`Thock`, `Clicky`, `Soft`, `Off`), and offline-bundled Tailwind CSS.
 
 ## Project Structure
 
@@ -25,9 +26,13 @@ typing-rage/
 │   ├── storage.js      # Safe localStorage wrapper (prefs, best WPM, recent runs)
 │   ├── audio.js        # Web Audio API mechanical sound packs
 │   ├── charts.js       # SVG WPM progression chart & QWERTY mistake heatmap
+│   ├── share.js        # 1200x630 active-theme PNG score card generator
 │   ├── engine.js       # Core typing loop, Ghost Pacemaker, metrics, and drill mode
 │   └── main.js         # DOM references and event listeners
-├── package.json        # Project metadata (v1.2.0)
+├── assets/favicon.svg  # Custom Typing Rage keycap SVG logo
+├── dist/output.css     # Pre-compiled offline Tailwind CSS
+├── android/            # Native Android WebView APK project
+├── package.json        # Project metadata (v1.3.0)
 ├── CHANGELOG.md        # Semantic Versioning history
 ├── LICENSE             # MIT License
 └── .gitignore

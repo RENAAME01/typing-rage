@@ -1,10 +1,11 @@
 {
   "name": "typing-rage",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A clean, fast, minimalist browser typing speed trainer with Ghost Pacemaker, Code/Custom modes, Weak Keys Heatmap, and customizable themes & sound packs.",
   "main": "index.html",
   "scripts": {
     "dev": "npx serve .",
+    "build:css": "npx tailwindcss@3.4.17 -i ./src/input.css -o ./dist/output.css --minify",
     "android:sync": "node scripts/sync-android-assets.js"
   },
   "keywords": [
