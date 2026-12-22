@@ -1,7 +1,7 @@
 // Synthesized mechanical sound packs using the Web Audio API
-window.TypingRush = window.TypingRush || {};
+window.TypingRage = window.TypingRage || {};
 
-window.TypingRush.Audio = (function () {
+window.TypingRage.Audio = (function () {
   'use strict';
 
   let audioCtx = null;

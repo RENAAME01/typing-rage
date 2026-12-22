@@ -1,7 +1,7 @@
 // Core settings, word bank, quotes, code snippets, and keyboard layout
-window.TypingRush = window.TypingRush || {};
+window.TypingRage = window.TypingRage || {};
 
-window.TypingRush.CONFIG = {
+window.TypingRage.CONFIG = {
   version: '1.2.0',
   defaultMode: 'time',
   defaultDuration: 30,
@@ -13,13 +13,13 @@ window.TypingRush.CONFIG = {
   appendWordBatch: 40,
   maxExtraChars: 8,
   maxHistoryItems: 5,
-  storagePrefix: 'typingrush_best_wpm_',
-  prefsKey: 'typingrush_prefs',
-  historyKey: 'typingrush_history',
+  storagePrefix: 'typingrage_best_wpm_',
+  prefsKey: 'typingrage_prefs',
+  historyKey: 'typingrage_history',
   defaultCustomText: 'Practice makes permanent so focus on clean accuracy before pushing raw speed every single day.'
 };
 
-window.TypingRush.WORD_BANK = [
+window.TypingRage.WORD_BANK = [
   'the', 'be', 'to', 'of', 'and', 'in', 'that', 'have', 'it', 'for',
   'not', 'on', 'with', 'as', 'you', 'do', 'at', 'this', 'but', 'by',
   'from', 'they', 'we', 'say', 'her', 'she', 'or', 'an', 'will', 'my',
@@ -40,18 +40,18 @@ window.TypingRush.WORD_BANK = [
   'craft', 'logic', 'quiet', 'bright', 'simple', 'steady', 'motion', 'moment', 'energy', 'dream'
 ];
 
-window.TypingRush.QUOTES = [
+window.TypingRage.QUOTES = [
   { text: 'Simplicity is prerequisite for reliability.', author: 'Edsger W. Dijkstra', len: 'short' },
   { text: 'Programs must be written for people to read, and only incidentally for machines to execute.', author: 'Harold Abelson', len: 'short' },
   { text: 'First, solve the problem. Then, write the code.', author: 'John Johnson', len: 'short' },
   { text: 'Make it work, make it right, make it fast.', author: 'Kent Beck', len: 'short' },
   { text: 'The secret of getting ahead is getting started. Break your complex overwhelming tasks into small manageable tasks, and then start on the first one.', author: 'Mark Twain', len: 'medium' },
-  { text: 'Consistency is what transforms average into excellence. Small daily improvements over time lead to results that feel almost effortless.', author: 'TypingRush', len: 'medium' },
+  { text: 'Consistency is what transforms average into excellence. Small daily improvements over time lead to results that feel almost effortless.', author: 'Typing Rage', len: 'medium' },
   { text: 'Good design is as little design as possible. Less, but better, because it concentrates on the essential aspects and leaves room for clarity.', author: 'Dieter Rams', len: 'medium' },
-  { text: 'Speed without accuracy is just noise. Focus on clean rhythm first, let your fingers relax, and your pace will climb naturally with every session.', author: 'TypingRush', len: 'medium' }
+  { text: 'Speed without accuracy is just noise. Focus on clean rhythm first, let your fingers relax, and your pace will climb naturally with every session.', author: 'Typing Rage', len: 'medium' }
 ];
 
-window.TypingRush.CODE_SNIPPETS = {
+window.TypingRage.CODE_SNIPPETS = {
   js: [
     'const sum = (a, b) => a + b; const nums = [2, 4, 6, 8]; const total = nums.reduce(sum, 0); console.log(total);',
     'function clamp(val, min, max) { return Math.min(Math.max(val, min), max); } const speed = clamp(92, 0, 120);',
@@ -63,13 +63,13 @@ window.TypingRush.CODE_SNIPPETS = {
     'class Player: def __init__(self, name, best=0): self.name = name; self.best = best'
   ],
   html: [
-    '<section class="card"> <h2 id="title">TypingRush</h2> <button type="button" data-action="start">Play Now</button> </section>',
+    '<section class="card"> <h2 id="title">Typing Rage</h2> <button type="button" data-action="start">Play Now</button> </section>',
     '<nav aria-label="Primary"> <a href="#home">Home</a> <a href="#modes">Modes</a> <a href="#stats">Stats</a> </nav>',
     '<form class="login-box"> <label for="user">Username</label> <input id="user" type="text" required /> <button type="submit">Go</button> </form>'
   ]
 };
 
-window.TypingRush.KEYBOARD_ROWS = [
+window.TypingRage.KEYBOARD_ROWS = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';'],
   ['z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/']

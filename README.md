@@ -1,4 +1,4 @@
-# TypingRush
+# Typing Rage
 
 A clean, fast, minimalist browser typing speed and accuracy trainer built with vanilla JavaScript and Tailwind CSS.
 
@@ -16,7 +16,7 @@ A clean, fast, minimalist browser typing speed and accuracy trainer built with v
 ## Project Structure
 
 ```text
-typingrush/
+typing-rage/
 ├── index.html          # Main entry point & layout
 ├── css/
 │   └── style.css       # Themes, caret styles, ghost cursor, and heatmap styles
@@ -37,13 +37,23 @@ typingrush/
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/<your-username>/typingrush.git
-   cd typingrush
+   git clone https://github.com/<your-username>/typing-rage.git
+   cd typing-rage
    ```
 2. Open `index.html` directly in your browser, or run a local static server:
    ```bash
    npm run dev
    ```
+
+## Android APK Build
+
+The repo includes a native Android WebView wrapper in `android/` and a GitHub Actions workflow (`.github/workflows/build-apk.yml`) that builds `Typing-Rage-v<version>-debug.apk` automatically on every push to `main`, `v*` tag, or manual workflow run.
+
+- **Sync web assets locally:**
+  ```bash
+  npm run android:sync
+  ```
+- **Build APK in Android Studio / CLI:** Open the `android/` folder in Android Studio (or run `cd android && gradle assembleDebug`).
 
 ## License
 

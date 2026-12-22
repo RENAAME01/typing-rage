@@ -1,10 +1,11 @@
 {
-  "name": "typingrush",
+  "name": "typing-rage",
   "version": "1.2.0",
   "description": "A clean, fast, minimalist browser typing speed trainer with Ghost Pacemaker, Code/Custom modes, Weak Keys Heatmap, and customizable themes & sound packs.",
   "main": "index.html",
   "scripts": {
-    "dev": "npx serve ."
+    "dev": "npx serve .",
+    "android:sync": "node scripts/sync-android-assets.js"
   },
   "keywords": [
     "typing-game",

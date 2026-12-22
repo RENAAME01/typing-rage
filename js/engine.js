@@ -1,10 +1,10 @@
-// Core TypingRush engine: modes, Ghost Pacemaker, live metrics, and missed-word drills
-window.TypingRush = window.TypingRush || {};
+// Core Typing Rage engine: modes, Ghost Pacemaker, live metrics, and missed-word drills
+window.TypingRage = window.TypingRage || {};
 
-window.TypingRush.createEngine = function (dom) {
+window.TypingRage.createEngine = function (dom) {
   'use strict';
 
-  const { CONFIG, WORD_BANK, QUOTES, CODE_SNIPPETS, Storage, Audio, Charts } = window.TypingRush;
+  const { CONFIG, WORD_BANK, QUOTES, CODE_SNIPPETS, Storage, Audio, Charts } = window.TypingRage;
 
   const state = {
     mode: CONFIG.defaultMode,
