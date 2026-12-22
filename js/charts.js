@@ -1,10 +1,10 @@
 // Post-round visualizations: WPM progression SVG chart and Weak Keys keyboard heatmap
-window.TypingRush = window.TypingRush || {};
+window.TypingRage = window.TypingRage || {};
 
-window.TypingRush.Charts = (function () {
+window.TypingRage.Charts = (function () {
   'use strict';
 
-  const { KEYBOARD_ROWS } = window.TypingRush;
+  const { KEYBOARD_ROWS } = window.TypingRage;
 
   function renderWpmChart(svgEl, peakLabelEl, samples) {
     const width = 600;

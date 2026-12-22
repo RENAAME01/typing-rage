@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const { Storage, Audio, createEngine } = window.TypingRush;
+  const { Storage, Audio, createEngine } = window.TypingRage;
 
   const dom = {
     customizeToggle: document.getElementById('customize-toggle'),

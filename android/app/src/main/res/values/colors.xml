@@ -1,0 +1,7 @@
+<resources>
+    <color name="bg_main">#0F1117</color>
+    <color name="bg_card">#161922</color>
+    <color name="accent_amber">#F59E0B</color>
+    <color name="accent_amber_border">#78350F</color>
+    <color name="ic_launcher_background">#0F1117</color>
+</resources>

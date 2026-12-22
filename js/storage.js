@@ -1,10 +1,10 @@
 // Safe localStorage persistence for preferences, best WPM, and recent runs
-window.TypingRush = window.TypingRush || {};
+window.TypingRage = window.TypingRage || {};
 
-window.TypingRush.Storage = (function () {
+window.TypingRage.Storage = (function () {
   'use strict';
 
-  const { CONFIG } = window.TypingRush;
+  const { CONFIG } = window.TypingRage;
 
   function loadPrefs() {
     try {
