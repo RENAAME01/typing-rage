@@ -347,3 +347,33 @@
       border-color: rgba(248, 113, 113, 0.95);
       color: #ffffff;
     }
+
+    /* Mobile & Android Soft Keyboard Polish */
+    @media (max-width: 640px) {
+      #live-stats > div {
+        padding: 0.55rem 0.75rem;
+      }
+      #live-stats span[id^="stat-"] {
+        font-size: 1.35rem;
+        line-height: 1.6rem;
+      }
+      .hm-key {
+        min-width: 1.65rem;
+        height: 1.75rem;
+        font-size: 0.68rem;
+      }
+    }
+
+    @media (max-height: 540px) {
+      header {
+        padding-top: 0.65rem;
+        padding-bottom: 0.35rem;
+      }
+      main {
+        justify-content: flex-start;
+        padding-top: 0.25rem;
+      }
+      #live-stats {
+        margin-bottom: 0.5rem;
+      }
+    }

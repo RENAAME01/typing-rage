@@ -4,7 +4,7 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const targetDir = path.join(rootDir, 'android', 'app', 'src', 'main', 'assets', 'www');
 
-const entriesToCopy = ['index.html', 'assets', 'css', 'js'];
+const entriesToCopy = ['index.html', 'assets', 'css', 'dist', 'js'];
 
 function copyRecursive(src, dest) {
   const stat = fs.statSync(src);
