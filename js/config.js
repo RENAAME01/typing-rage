@@ -1,4 +1,3 @@
-// Core settings, word bank, quotes, code snippets, and keyboard layout
 window.TypingRage = window.TypingRage || {};
 
 window.TypingRage.CONFIG = {

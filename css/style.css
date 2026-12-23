@@ -194,7 +194,6 @@
     .letter.incorrect { color: var(--error); }
     .letter.extra { color: var(--error-extra); }
 
-    /* Caret Styles: line | block | underline */
     #caret {
       position: absolute;
       pointer-events: none;
@@ -241,7 +240,6 @@
       52%, 100% { opacity: 0.18; }
     }
 
-    /* Ghost / Pacemaker Caret */
     #ghost-caret {
       position: absolute;
       width: 2.5px;
@@ -312,7 +310,6 @@
       background: linear-gradient(90deg, var(--accent), var(--ghost));
     }
 
-    /* Heatmap Key Cells */
     .hm-key {
       min-width: 1.9rem;
       height: 1.9rem;
@@ -348,7 +345,6 @@
       color: #ffffff;
     }
 
-    /* Mobile & Android Soft Keyboard Polish */
     @media (max-width: 640px) {
       #live-stats > div {
         padding: 0.55rem 0.75rem;

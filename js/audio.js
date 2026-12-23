@@ -1,4 +1,3 @@
-// Synthesized mechanical sound packs using the Web Audio API
 window.TypingRage = window.TypingRage || {};
 
 window.TypingRage.Audio = (function () {
