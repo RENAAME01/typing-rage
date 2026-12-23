@@ -1,4 +1,3 @@
-// Entry point: DOM bindings and user interaction handlers
 (function () {
   'use strict';
 

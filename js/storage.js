@@ -1,4 +1,3 @@
-// Safe localStorage persistence for preferences, best WPM, and recent runs
 window.TypingRage = window.TypingRage || {};
 
 window.TypingRage.Storage = (function () {
@@ -19,7 +18,6 @@ window.TypingRage.Storage = (function () {
     try {
       localStorage.setItem(CONFIG.prefsKey, JSON.stringify(prefs));
     } catch (e) {
-      // Ignore storage errors
     }
   }
 
@@ -36,7 +34,6 @@ window.TypingRage.Storage = (function () {
     try {
       localStorage.setItem(CONFIG.storagePrefix + modeKey, String(wpm));
     } catch (e) {
-      // Ignore storage errors
     }
   }
 
@@ -57,7 +54,6 @@ window.TypingRage.Storage = (function () {
     try {
       localStorage.setItem(CONFIG.historyKey, JSON.stringify(trimmed));
     } catch (e) {
-      // Ignore storage errors
     }
     return trimmed;
   }
@@ -66,7 +62,6 @@ window.TypingRage.Storage = (function () {
     try {
       localStorage.removeItem(CONFIG.historyKey);
     } catch (e) {
-      // Ignore storage errors
     }
     return [];
   }

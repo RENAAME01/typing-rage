@@ -1,4 +1,3 @@
-// Post-round visualizations: WPM progression SVG chart and Weak Keys keyboard heatmap
 window.TypingRage = window.TypingRage || {};
 
 window.TypingRage.Charts = (function () {

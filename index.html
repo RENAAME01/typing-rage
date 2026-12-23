@@ -15,7 +15,6 @@
 </head>
 <body class="flex flex-col min-h-screen selection:bg-amber-500/30">
 
-  <!-- Header -->
   <header class="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
       <img src="assets/favicon.svg" alt="Typing Rage Logo" class="w-9 h-9 rounded-lg shadow-sm" />
@@ -26,7 +25,6 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <!-- Customize Drawer Toggle -->
       <button type="button" id="customize-toggle" aria-expanded="false" aria-controls="customize-drawer"
         class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg surface-card text-sub hover:text-main text-xs font-medium cursor-pointer">
         <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -35,7 +33,6 @@
         <span class="hidden sm:inline">Customize</span>
       </button>
 
-      <!-- Dark / Light Quick Toggle -->
       <button type="button" id="theme-toggle" aria-label="Toggle dark or light mode" title="Quick Dark / Light Toggle"
         class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg surface-card text-sub hover:text-main text-xs font-medium cursor-pointer">
         <svg id="theme-icon-sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -48,7 +45,6 @@
         <span id="theme-label" class="hidden sm:inline">Dark</span>
       </button>
 
-      <!-- Sound Quick Toggle -->
       <button type="button" id="sound-toggle" aria-label="Toggle key sound" title="Mute / Unmute Sound"
         class="p-2 rounded-lg surface-card text-sub hover:text-main cursor-pointer">
         <svg id="sound-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -63,12 +59,9 @@
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center py-3">
 
-    <!-- Collapsible Customize Drawer (Themes, Caret, Sound Pack, Ghost Pacemaker) -->
     <section id="customize-drawer" class="hidden surface-card rounded-xl p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <!-- Theme Picker -->
       <div>
         <div class="text-[11px] uppercase tracking-wider text-dim font-semibold mb-1.5">Theme</div>
         <div class="flex flex-wrap gap-1" role="group" aria-label="Theme selection">
@@ -80,7 +73,6 @@
         </div>
       </div>
 
-      <!-- Caret Style -->
       <div>
         <div class="text-[11px] uppercase tracking-wider text-dim font-semibold mb-1.5">Caret Style</div>
         <div class="flex flex-wrap gap-1" role="group" aria-label="Caret style">
@@ -90,7 +82,6 @@
         </div>
       </div>
 
-      <!-- Sound Pack -->
       <div>
         <div class="text-[11px] uppercase tracking-wider text-dim font-semibold mb-1.5">Sound Pack</div>
         <div class="flex flex-wrap gap-1" role="group" aria-label="Sound pack">
@@ -101,7 +92,6 @@
         </div>
       </div>
 
-      <!-- Ghost / Pacemaker Caret -->
       <div>
         <div class="text-[11px] uppercase tracking-wider text-dim font-semibold mb-1.5">Ghost Pacemaker</div>
         <div class="flex flex-wrap gap-1" role="group" aria-label="Ghost pacemaker speed">
@@ -114,9 +104,7 @@
       </div>
     </section>
 
-    <!-- Mode & Modifiers Toolbar -->
     <div class="surface-card rounded-xl px-3 py-2 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <!-- Mode Selector -->
       <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Game mode">
         <button type="button" data-mode="time" class="mode-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Time</button>
         <button type="button" data-mode="words" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Words</button>
@@ -125,13 +113,11 @@
         <button type="button" data-mode="custom" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Custom</button>
       </div>
 
-      <!-- Modifiers (Time & Words modes) -->
       <div id="modifier-group" class="flex items-center gap-1">
         <button type="button" id="mod-punctuation" class="pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">@ punctuation</button>
         <button type="button" id="mod-numbers" class="pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer"># numbers</button>
       </div>
 
-      <!-- Context-sensitive Sub-options -->
       <div class="flex items-center gap-1">
         <div id="opts-time" class="flex items-center gap-1" role="group" aria-label="Test duration">
           <button type="button" data-time="15" class="time-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">15s</button>
@@ -163,7 +149,6 @@
       </div>
     </div>
 
-    <!-- Custom Text Editor Panel (Shown when editing Custom mode text) -->
     <section id="custom-text-panel" class="hidden surface-card rounded-xl p-4 mb-4">
       <div class="flex items-center justify-between mb-2">
         <label for="custom-textarea" class="text-xs font-semibold uppercase tracking-wider text-sub">Paste or Write Custom Practice Text</label>
@@ -181,7 +166,6 @@
       </div>
     </section>
 
-    <!-- Live Stats Bar -->
     <div id="live-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
       <div class="surface-card rounded-xl px-4 py-3 flex flex-col">
         <span id="stat-primary-label" class="text-[11px] uppercase tracking-wider text-dim font-medium">Time</span>
@@ -201,9 +185,7 @@
       </div>
     </div>
 
-    <!-- Typing Stage -->
     <section id="typing-stage" class="relative surface-card rounded-2xl overflow-hidden shadow-lg">
-      <!-- Top Progress Bar -->
       <div class="w-full h-1 bg-slate-500/15">
         <div id="progress-bar" class="h-full w-0"></div>
       </div>
@@ -221,7 +203,6 @@
           aria-label="Typing input"
         />
 
-        <!-- Active Indicators Row (Caps Lock / Ghost Pace / Drill Mode) -->
         <div id="stage-badges" class="flex flex-wrap items-center gap-2 mb-3 empty:hidden">
           <div id="capslock-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/35 text-accent text-xs font-medium">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -238,17 +219,14 @@
           </div>
         </div>
 
-        <!-- Words Viewport -->
         <div id="words-viewport" tabindex="0" role="textbox" aria-label="Type the displayed words">
           <div id="ghost-caret" class="hidden" data-label="Ghost"></div>
           <div id="caret" class="caret-line blink"></div>
           <div id="words-container" class="font-mono-code"></div>
         </div>
 
-        <!-- Quote / Code Caption -->
         <div id="quote-author" class="hidden mt-3 text-xs text-dim italic"></div>
 
-        <!-- Focus Prompt Overlay -->
         <div id="focus-overlay" class="hidden absolute inset-0 blur-overlay flex items-center justify-center cursor-pointer z-20 transition-opacity">
           <div class="flex items-center gap-2 px-4 py-2 rounded-full surface-card text-main text-sm font-medium shadow-lg">
             <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -258,7 +236,6 @@
           </div>
         </div>
 
-        <!-- Bottom Hint Bar inside Stage -->
         <div class="mt-6 pt-4 border-t border-slate-500/15 flex flex-wrap items-center justify-between gap-3 text-xs text-dim">
           <div class="flex items-center gap-2">
             <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
@@ -278,7 +255,6 @@
       </div>
     </section>
 
-    <!-- Results Card -->
     <section id="results-panel" class="hidden surface-card rounded-2xl p-6 sm:p-8 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
@@ -293,7 +269,6 @@
         </div>
       </div>
 
-      <!-- Primary Metrics -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         <div class="surface-elevated rounded-xl p-4">
           <div class="text-xs text-sub">Net WPM</div>
@@ -313,7 +288,6 @@
         </div>
       </div>
 
-      <!-- WPM Progression SVG Chart -->
       <div class="surface-elevated rounded-xl p-4 mb-5">
         <div class="flex items-center justify-between text-xs text-sub mb-2">
           <span class="font-medium">WPM Over Time</span>
@@ -324,7 +298,6 @@
         </div>
       </div>
 
-      <!-- Weak Keys & Keyboard Mistake Heatmap -->
       <div class="surface-elevated rounded-xl p-4 mb-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span class="text-xs font-medium text-sub">Weak Keys Heatmap</span>
@@ -333,7 +306,6 @@
         <div id="keyboard-heatmap" class="flex flex-col items-center gap-1.5 overflow-x-auto py-1"></div>
       </div>
 
-      <!-- Secondary Details -->
       <div class="grid grid-cols-3 gap-3 mb-6 text-center sm:text-left">
         <div class="surface-elevated rounded-xl px-3.5 py-2.5">
           <div class="text-[11px] text-dim">Characters</div>
@@ -380,7 +352,6 @@
       </div>
     </section>
 
-    <!-- Recent Session History -->
     <section id="history-panel" class="hidden mt-4 surface-card rounded-xl p-4">
       <div class="flex items-center justify-between mb-2.5">
         <span class="text-xs font-semibold uppercase tracking-wider text-dim">Recent Runs</span>
@@ -390,7 +361,6 @@
     </section>
   </main>
 
-  <!-- Shareable PNG Score Card Modal -->
   <div id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title"
     class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
     <div class="surface-card rounded-2xl w-full max-w-2xl p-5 sm:p-6 shadow-2xl">
@@ -434,13 +404,11 @@
     </div>
   </div>
 
-  <!-- Footer -->
   <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-dim">
     <span>Best WPM (<span id="footer-duration">30s</span>): <strong id="footer-best" class="text-sub font-mono-code">0</strong></span>
     <span>Typing Rage v1.3.0</span>
   </footer>
 
-  <!-- Modular scripts (works via file:// or any static host) -->
   <script defer src="js/config.js"></script>
   <script defer src="js/storage.js"></script>
   <script defer src="js/audio.js"></script>

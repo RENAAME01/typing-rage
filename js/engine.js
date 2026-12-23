@@ -1,4 +1,3 @@
-// Core Typing Rage engine: modes, Ghost Pacemaker, live metrics, and missed-word drills
 window.TypingRage = window.TypingRage || {};
 
 window.TypingRage.createEngine = function (dom) {

@@ -1,4 +1,3 @@
-// Shareable 1200x630 PNG Score Card generator (active theme colors + WPM chart)
 window.TypingRage = window.TypingRage || {};
 
 window.TypingRage.Share = (function () {
@@ -92,18 +91,15 @@ window.TypingRage.Share = (function () {
     const ctx = canvas.getContext('2d');
     const p = getThemePalette();
 
-    // Background fill
     ctx.fillStyle = p.bgMain;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle radial glow in top-left corner
     const glow = ctx.createRadialGradient(140, 80, 20, 140, 80, 480);
     glow.addColorStop(0, p.accentSoft);
     glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // Main outer card
     drawRoundedRect(ctx, 36, 32, W - 72, H - 64, 28);
     ctx.fillStyle = p.bgCard;
     ctx.fill();
@@ -111,7 +107,6 @@ window.TypingRage.Share = (function () {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Header: Brand Logo + Title
     drawBrandBadge(ctx, 72, 64, 58, p);
     ctx.fillStyle = p.textPrimary;
     ctx.font = '700 30px Inter, system-ui, sans-serif';
@@ -122,7 +117,6 @@ window.TypingRage.Share = (function () {
     ctx.font = '500 17px Inter, system-ui, sans-serif';
     ctx.fillText(`${result.modeLabel}  •  Speed & Accuracy Trainer`, 148, 102);
 
-    // Top-right achievement pills (PB / Ghost)
     let pillRightX = W - 72;
     if (result.isNewBest) {
       pillRightX = drawPill(ctx, '★ New Personal Best', pillRightX, 74, p.accentSoft, p.accentBorder, p.accent);
@@ -139,7 +133,6 @@ window.TypingRage.Share = (function () {
       );
     }
 
-    // Primary Metrics Grid (5 cards across)
     const metrics = [
       { label: 'NET WPM', value: String(result.wpm), color: p.accent, big: true },
       { label: 'ACCURACY', value: `${result.accuracy}%`, color: p.textPrimary },
@@ -176,7 +169,6 @@ window.TypingRage.Share = (function () {
       ctx.fillText(m.value, cx + 20, m.big ? gridY + 52 : gridY + 62);
     });
 
-    // WPM Chart Panel
     const chartX = 72;
     const chartY = 316;
     const chartW = W - 144;
@@ -206,13 +198,11 @@ window.TypingRage.Share = (function () {
     ctx.fillText(`Peak: ${peakVal} WPM`, chartX + chartW - 24, chartY + 18);
     ctx.textAlign = 'left';
 
-    // Plot area inside chart panel
     const plotX = chartX + 28;
     const plotY = chartY + 54;
     const plotW = chartW - 56;
     const plotH = chartH - 76;
 
-    // Horizontal grid lines
     ctx.strokeStyle = p.chartGrid;
     ctx.lineWidth = 1.2;
     ctx.setLineDash([6, 6]);
@@ -231,7 +221,6 @@ window.TypingRage.Share = (function () {
       y: plotY + plotH - (val / scalePeak) * plotH
     }));
 
-    // Area fill under WPM line
     const areaGrad = ctx.createLinearGradient(0, plotY, 0, plotY + plotH);
     areaGrad.addColorStop(0, p.accentSoft);
     areaGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -246,7 +235,6 @@ window.TypingRage.Share = (function () {
     ctx.fillStyle = areaGrad;
     ctx.fill();
 
-    // WPM line
     ctx.beginPath();
     pts.forEach((pt, i) => {
       if (i === 0) ctx.moveTo(pt.x, pt.y);
@@ -258,7 +246,6 @@ window.TypingRage.Share = (function () {
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Key point dots
     ctx.fillStyle = p.accent;
     pts.forEach((pt, i) => {
       if (samples.length <= 20 || i % Math.ceil(samples.length / 15) === 0 || i === samples.length - 1) {
@@ -268,7 +255,6 @@ window.TypingRage.Share = (function () {
       }
     });
 
-    // Footer bar inside card
     ctx.fillStyle = p.textMuted;
     ctx.font = '500 15px "JetBrains Mono", ui-monospace, monospace';
     ctx.textBaseline = 'middle';
