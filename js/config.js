@@ -17,7 +17,7 @@ window.TypingRage.CONFIG = {
   historyKey: 'typingrage_history',
   mpServerKey: 'typingrage_mp_server',
   mpNameKey: 'typingrage_mp_name',
-  defaultMpServer: '',
+  defaultMpServer: 'wss://typing-rage-multiplayer.knegi9942.workers.dev',
   defaultCustomText: 'Practice makes permanent so focus on clean accuracy before pushing raw speed every single day.'
 };
 
