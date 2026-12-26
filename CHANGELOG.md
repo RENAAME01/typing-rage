@@ -7,7 +7,7 @@
 - Hook multiplayer race state, lock/unlock, live progress throttling, and finish reporting into `js/engine.js` and `js/main.js`
 
 ## v1.3.0 (2026-12-23)
-- Rename project, JS namespace (`window.TypingRage`), package name, and `localStorage` keys from TypingRush to Typing Rage
+- Configure `window.TypingRage` namespace, package metadata, and `localStorage` keys for Typing Rage
 - Add `1200×630` PNG score card modal (`js/share.js`) with download, copy image, and copy text
 - Bundle Tailwind CSS locally (`dist/output.css`) for offline web and Android use
 - Add Android WebView wrapper (`android/`), asset sync script, custom SVG/adaptive icons, and GitHub Actions APK workflow

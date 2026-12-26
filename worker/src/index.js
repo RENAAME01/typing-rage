@@ -25,11 +25,26 @@ const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_PLAYERS = 6;
 const ALLOWED_WORD_COUNTS = [25, 40, 60];
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type'
-};
+const ALLOWED_ORIGIN_PATTERNS = [
+  /^https:\/\/(typingrage\.)?karannegi\.com$/i,
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i
+];
+
+function getCorsHeaders(request) {
+  const origin = request.headers.get('Origin') || '';
+  const isAllowed = origin === 'null' || ALLOWED_ORIGIN_PATTERNS.some((rx) => rx.test(origin));
+  const headers = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin'
+  };
+  if (isAllowed && origin) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  } else {
+    headers['Access-Control-Allow-Origin'] = 'https://typingrage.karannegi.com';
+  }
+  return headers;
+}
 
 function generateRoomCode(len = 6) {
   const bytes = new Uint8Array(len);
@@ -372,22 +387,24 @@ export class RaceRoom extends DurableObject {
 
 export default {
   async fetch(request, env) {
+    const corsHeaders = getCorsHeaders(request);
+
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
+      return new Response(null, { status: 204, headers: corsHeaders });
     }
 
     const url = new URL(request.url);
 
     if (url.pathname === '/health') {
       return new Response(JSON.stringify({ ok: true, service: 'typing-rage-multiplayer' }), {
-        headers: { 'Content-Type': 'application/json', ...CORS_HEADERS }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
     if (url.pathname === '/api/rooms' && request.method === 'POST') {
       const roomId = generateRoomCode(6);
       return new Response(JSON.stringify({ roomId }), {
-        headers: { 'Content-Type': 'application/json', ...CORS_HEADERS }
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
     }
 
@@ -400,6 +417,6 @@ export default {
       return stub.fetch(new Request(forwardedUrl.toString(), request));
     }
 
-    return new Response('Not found', { status: 404, headers: CORS_HEADERS });
+    return new Response('Not found', { status: 404, headers: corsHeaders });
   }
 };
