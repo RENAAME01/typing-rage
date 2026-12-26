@@ -111,6 +111,7 @@
         <button type="button" data-mode="quote" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Quote</button>
         <button type="button" data-mode="code" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Code</button>
         <button type="button" data-mode="custom" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Custom</button>
+        <button type="button" data-mode="multiplayer" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Race</button>
       </div>
 
       <div id="modifier-group" class="flex items-center gap-1">
@@ -146,6 +147,10 @@
         <div id="opts-custom" class="hidden flex items-center gap-1">
           <button type="button" id="edit-custom-btn" class="pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Edit Text</button>
         </div>
+
+        <div id="opts-multiplayer" class="hidden flex items-center gap-1">
+          <span class="px-2 py-1 rounded-md surface-elevated text-accent font-mono-code font-medium">Cloudflare Live</span>
+        </div>
       </div>
     </div>
 
@@ -164,6 +169,77 @@
           Apply &amp; Start
         </button>
       </div>
+    </section>
+
+    <section id="mp-panel" class="hidden surface-card rounded-xl p-4 mb-4">
+      <div id="mp-connect-view" class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-main">Multiplayer Race Room</span>
+          </div>
+          <button type="button" id="mp-server-toggle" class="text-[11px] text-dim hover:text-accent cursor-pointer">Server URL</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="mp-name-input" type="text" maxlength="18" placeholder="Your nickname"
+            class="sm:col-span-4 rounded-lg surface-elevated px-3 py-2 text-xs text-main focus:outline-none focus:border-amber-500/60" />
+          <button type="button" id="mp-create-btn"
+            class="sm:col-span-3 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            Create Room
+          </button>
+          <div class="sm:col-span-5 flex items-center gap-2">
+            <input id="mp-room-code-input" type="text" maxlength="10" placeholder="Room code"
+              class="flex-1 min-w-0 rounded-lg surface-elevated px-3 py-2 text-xs font-mono-code uppercase text-main focus:outline-none focus:border-amber-500/60" />
+            <button type="button" id="mp-join-btn"
+              class="px-3.5 py-2 rounded-lg surface-elevated hover:border-amber-500/50 text-main font-semibold text-xs transition cursor-pointer">
+              Join
+            </button>
+          </div>
+        </div>
+
+        <div id="mp-server-row" class="hidden flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+          <label for="mp-server-input" class="text-[11px] text-dim shrink-0">Worker URL:</label>
+          <input id="mp-server-input" type="text" placeholder="wss://typing-rage-multiplayer.<account>.workers.dev"
+            class="flex-1 rounded-lg surface-elevated px-3 py-1.5 text-xs font-mono-code text-main focus:outline-none focus:border-amber-500/60" />
+        </div>
+      </div>
+
+      <div id="mp-room-view" class="hidden flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] uppercase tracking-wider text-dim font-medium">Room</span>
+            <span id="mp-room-code-badge" class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-accent font-mono-code font-bold text-xs">------</span>
+            <span id="mp-player-count" class="text-xs font-mono-code text-dim">1/6</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="mp-copy-invite-btn" class="px-2.5 py-1 rounded-lg surface-elevated hover:border-amber-500/40 text-main text-xs font-medium cursor-pointer">Copy Invite</button>
+            <button type="button" id="mp-leave-btn" class="px-2.5 py-1 rounded-lg surface-elevated hover:border-rose-400/50 text-rose-400 text-xs font-medium cursor-pointer">Leave</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1">
+            <span class="text-dim mr-1">Words:</span>
+            <button type="button" data-mp-words="25" class="mp-words-btn pill-btn active px-2 py-1 rounded-md cursor-pointer">25</button>
+            <button type="button" data-mp-words="40" class="mp-words-btn pill-btn px-2 py-1 rounded-md cursor-pointer">40</button>
+            <button type="button" data-mp-words="60" class="mp-words-btn pill-btn px-2 py-1 rounded-md cursor-pointer">60</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="mp-room-status-text" class="text-dim"></span>
+            <button type="button" id="mp-start-btn" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition cursor-pointer">Start Race</button>
+            <button type="button" id="mp-rematch-btn" class="hidden px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition cursor-pointer">Rematch</button>
+          </div>
+        </div>
+
+        <div id="mp-countdown-banner" class="hidden rounded-lg bg-amber-500/15 border border-amber-500/40 px-3 py-2 text-center">
+          <span id="mp-countdown-text" class="font-mono-code font-bold text-sm text-accent">Race starts in 3...</span>
+        </div>
+
+        <div id="mp-track-list" class="flex flex-col gap-2"></div>
+      </div>
+
+      <div id="mp-feedback" class="text-xs text-accent mt-2 empty:hidden"></div>
     </section>
 
     <div id="live-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
@@ -406,7 +482,7 @@
 
   <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-dim">
     <span>Best WPM (<span id="footer-duration">30s</span>): <strong id="footer-best" class="text-sub font-mono-code">0</strong></span>
-    <span>Typing Rage v1.3.0</span>
+    <span>Typing Rage v2.0.0</span>
   </footer>
 
   <script defer src="js/config.js"></script>
@@ -415,6 +491,7 @@
   <script defer src="js/charts.js"></script>
   <script defer src="js/share.js"></script>
   <script defer src="js/engine.js"></script>
+  <script defer src="js/multiplayer.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>

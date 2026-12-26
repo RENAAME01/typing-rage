@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { Storage, Audio, Share, createEngine } = window.TypingRage;
+  const { Storage, Audio, Share, createEngine, createMultiplayer } = window.TypingRage;
 
   const dom = {
     customizeToggle: document.getElementById('customize-toggle'),
@@ -27,6 +27,29 @@
     optsQuote: document.getElementById('opts-quote'),
     optsCode: document.getElementById('opts-code'),
     optsCustom: document.getElementById('opts-custom'),
+    optsMultiplayer: document.getElementById('opts-multiplayer'),
+    mpPanel: document.getElementById('mp-panel'),
+    mpConnectView: document.getElementById('mp-connect-view'),
+    mpRoomView: document.getElementById('mp-room-view'),
+    mpServerToggle: document.getElementById('mp-server-toggle'),
+    mpServerRow: document.getElementById('mp-server-row'),
+    mpServerInput: document.getElementById('mp-server-input'),
+    mpNameInput: document.getElementById('mp-name-input'),
+    mpCreateBtn: document.getElementById('mp-create-btn'),
+    mpRoomCodeInput: document.getElementById('mp-room-code-input'),
+    mpJoinBtn: document.getElementById('mp-join-btn'),
+    mpRoomCodeBadge: document.getElementById('mp-room-code-badge'),
+    mpPlayerCount: document.getElementById('mp-player-count'),
+    mpCopyInviteBtn: document.getElementById('mp-copy-invite-btn'),
+    mpLeaveBtn: document.getElementById('mp-leave-btn'),
+    mpWordCountBtns: document.querySelectorAll('.mp-words-btn'),
+    mpRoomStatusText: document.getElementById('mp-room-status-text'),
+    mpStartBtn: document.getElementById('mp-start-btn'),
+    mpRematchBtn: document.getElementById('mp-rematch-btn'),
+    mpCountdownBanner: document.getElementById('mp-countdown-banner'),
+    mpCountdownText: document.getElementById('mp-countdown-text'),
+    mpTrackList: document.getElementById('mp-track-list'),
+    mpFeedback: document.getElementById('mp-feedback'),
     editCustomBtn: document.getElementById('edit-custom-btn'),
     customTextPanel: document.getElementById('custom-text-panel'),
     customTextarea: document.getElementById('custom-textarea'),
@@ -92,10 +115,14 @@
 
   const engine = createEngine(dom);
   const { state } = engine;
+  const multiplayer = createMultiplayer(dom, engine);
+  state.onMpProgress = multiplayer.reportProgress;
+  state.onMpFinish = multiplayer.reportFinish;
 
   dom.typingInput.addEventListener('input', engine.handleInput);
 
   dom.typingInput.addEventListener('blur', () => {
+    if (state.mode === 'multiplayer' && state.mpLocked) return;
     if (state.status !== 'finished' && dom.customTextPanel.classList.contains('hidden')) {
       dom.focusOverlay.classList.remove('hidden');
     }
@@ -132,15 +159,25 @@
       }
       return;
     }
-    if (document.activeElement === dom.customTextarea) return;
+    const activeEl = document.activeElement;
+    if (
+      activeEl === dom.customTextarea ||
+      activeEl === dom.mpNameInput ||
+      activeEl === dom.mpRoomCodeInput ||
+      activeEl === dom.mpServerInput
+    ) {
+      return;
+    }
 
     if (e.key === 'Tab') {
+      if (state.mode === 'multiplayer') return;
       e.preventDefault();
       engine.resetGame();
       return;
     }
 
     if (state.status === 'finished' && e.key === 'Enter') {
+      if (state.mode === 'multiplayer') return;
       e.preventDefault();
       engine.resetGame();
       return;
@@ -148,7 +185,8 @@
 
     if (
       state.status !== 'finished' &&
-      document.activeElement !== dom.typingInput &&
+      !(state.mode === 'multiplayer' && state.mpLocked) &&
+      activeEl !== dom.typingInput &&
       dom.customTextPanel.classList.contains('hidden') &&
       e.key.length === 1 &&
       !e.ctrlKey &&
@@ -251,24 +289,31 @@
     });
   });
 
-  dom.modeButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const newMode = btn.dataset.mode;
-      if (!newMode) return;
-      state.mode = newMode;
-      dom.modeButtons.forEach((b) => b.classList.toggle('active', b === btn));
+  function selectMode(newMode) {
+    if (!newMode) return;
+    if (state.mode === 'multiplayer' && newMode !== 'multiplayer') {
+      multiplayer.disconnect(true);
+    }
+    state.mode = newMode;
+    dom.modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === newMode));
 
-      if (newMode === 'custom') {
-        dom.customTextarea.value = state.customText;
-        dom.customTextError.classList.add('hidden');
-        dom.customTextPanel.classList.remove('hidden');
-        engine.resetGame();
-        dom.customTextarea.focus();
-      } else {
-        dom.customTextPanel.classList.add('hidden');
-        engine.resetGame();
-      }
-    });
+    if (newMode === 'custom') {
+      dom.customTextarea.value = state.customText;
+      dom.customTextError.classList.add('hidden');
+      dom.customTextPanel.classList.remove('hidden');
+      engine.resetGame();
+      dom.customTextarea.focus();
+    } else if (newMode === 'multiplayer') {
+      dom.customTextPanel.classList.add('hidden');
+      engine.prepareMultiplayerRace([]);
+    } else {
+      dom.customTextPanel.classList.add('hidden');
+      engine.resetGame();
+    }
+  }
+
+  dom.modeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => selectMode(btn.dataset.mode));
   });
 
   dom.editCustomBtn.addEventListener('click', () => {
@@ -373,5 +418,9 @@
     }
   });
 
-  window.addEventListener('load', engine.init);
+  window.addEventListener('load', () => {
+    engine.init();
+    const inviteRoom = multiplayer.init();
+    if (inviteRoom) selectMode('multiplayer');
+  });
 })();

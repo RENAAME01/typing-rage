@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.0 (2026-12-26)
+- Add Cloudflare Workers + SQLite Durable Objects WebSocket multiplayer backend (`worker/`) with room codes, 6-player lobbies, 3s countdown alarm, live progress sync, and rematch flow
+- Add GitHub Actions workflow (`.github/workflows/deploy-worker.yml`) to auto-deploy the Cloudflare Worker on push to `main`
+- Add `Race` mode tab, room lobby/track UI, invite link (`?room=CODE`), and WebSocket client (`js/multiplayer.js`)
+- Hook multiplayer race state, lock/unlock, live progress throttling, and finish reporting into `js/engine.js` and `js/main.js`
+
 ## v1.3.0 (2026-12-23)
 - Rename project, JS namespace (`window.TypingRage`), package name, and `localStorage` keys from TypingRush to Typing Rage
 - Add `1200×630` PNG score card modal (`js/share.js`) with download, copy image, and copy text

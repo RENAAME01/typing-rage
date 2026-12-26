@@ -4,7 +4,7 @@ Browser-based typing speed and accuracy trainer built with vanilla JavaScript an
 
 ## What's Included
 
-- **Modes:** `Time` (`15s` / `30s` / `60s`), `Words` (`10` / `25` / `50`), `Quote`, `Code` (`JS` / `Python` / `HTML`), and `Custom` text.
+- **Modes:** `Time` (`15s` / `30s` / `60s`), `Words` (`10` / `25` / `50`), `Quote`, `Code` (`JS` / `Python` / `HTML`), `Custom` text, and `Race` (live multiplayer via Cloudflare Workers + Durable Objects).
 - **Modifiers:** Optional `@ punctuation` and `# numbers` toggles in Time and Words modes.
 - **Ghost Caret:** Live pace cursor set to your Personal Best (`PB`) or `50` / `75` / `100` WPM.
 - **Post-Round Stats:** Net WPM, Raw WPM, accuracy, consistency, WPM timeline chart, QWERTY mistake heatmap, **Practice Missed Words** drill, and recent runs history.
@@ -26,7 +26,9 @@ typing-rage/
 │   ├── charts.js
 │   ├── share.js
 │   ├── engine.js
+│   ├── multiplayer.js
 │   └── main.js
+├── worker/               # Cloudflare Worker + RaceRoom Durable Object
 ├── scripts/sync-android-assets.js
 ├── android/              # Android WebView wrapper
 └── .github/workflows/build-apk.yml
@@ -44,6 +46,28 @@ Rebuild Tailwind CSS after editing markup or classes:
 
 ```bash
 npm run build:css
+```
+
+## Multiplayer Backend (Cloudflare Workers)
+
+The `worker/` folder contains a Cloudflare Worker with a SQLite-backed Durable Object (`RaceRoom`) compatible with Cloudflare's Free Tier.
+
+### Auto-Deploy via GitHub Actions (Recommended)
+
+Pushing changes under `worker/` to `main` (or running **Deploy Multiplayer Worker** manually in GitHub Actions) deploys automatically via `.github/workflows/deploy-worker.yml`.
+
+Add two repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
+- `CLOUDFLARE_API_TOKEN` — Cloudflare API token with **Edit Cloudflare Workers** template permissions
+- `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare Account ID (from the Workers & Pages dashboard sidebar)
+
+Once deployed, set your `*.workers.dev` URL in `js/config.js` (`defaultMpServer`) or paste it into **Race → Server URL** in the app.
+
+### Local Dev (Optional)
+
+```bash
+cd worker
+npm install
+npx wrangler dev          # ws://localhost:8787
 ```
 
 ## Android APK

@@ -40,7 +40,11 @@ window.TypingRage.createEngine = function (dom) {
     soundPack: 'thock',
     lastActiveSoundPack: 'thock',
     ghostMode: 'off',
-    activeGhostWpm: 0
+    activeGhostWpm: 0,
+    mpLocked: false,
+    mpWords: [],
+    onMpProgress: null,
+    onMpFinish: null
   };
 
   function persistPrefs() {
@@ -55,6 +59,7 @@ window.TypingRage.createEngine = function (dom) {
 
   function getModeKey() {
     if (state.isDrillRound) return 'drill';
+    if (state.mode === 'multiplayer') return 'multiplayer';
     if (state.mode === 'time') return `time_${state.duration}`;
     if (state.mode === 'words') return `words_${state.wordTarget}`;
     if (state.mode === 'quote') return `quote_${state.quoteFilter}`;
@@ -64,6 +69,7 @@ window.TypingRage.createEngine = function (dom) {
 
   function getModeDisplayName() {
     if (state.isDrillRound) return 'Missed Drill';
+    if (state.mode === 'multiplayer') return 'Race';
     if (state.mode === 'time') return `${state.duration}s`;
     if (state.mode === 'words') return `${state.wordTarget} words`;
     if (state.mode === 'quote') return `Quote (${state.quoteFilter})`;
@@ -96,6 +102,7 @@ window.TypingRage.createEngine = function (dom) {
   }
 
   function resolveGhostWpm() {
+    if (state.mode === 'multiplayer') return 0;
     if (state.ghostMode === 'off') return 0;
     if (state.ghostMode === 'pb') {
       const pb = Storage.getBestWpm(getModeKey());
@@ -548,6 +555,10 @@ window.TypingRage.createEngine = function (dom) {
     });
     renderHistory(updatedHistory);
 
+    if (state.mode === 'multiplayer' && typeof state.onMpFinish === 'function') {
+      state.onMpFinish({ wpm, acc: accuracy });
+    }
+
     dom.typingStage.classList.add('hidden');
     dom.resultsPanel.classList.remove('hidden');
     dom.typingInput.blur();
@@ -595,11 +606,14 @@ window.TypingRage.createEngine = function (dom) {
     dom.optsQuote.classList.toggle('hidden', state.mode !== 'quote');
     dom.optsCode.classList.toggle('hidden', state.mode !== 'code');
     dom.optsCustom.classList.toggle('hidden', state.mode !== 'custom');
+    if (dom.optsMultiplayer) dom.optsMultiplayer.classList.toggle('hidden', state.mode !== 'multiplayer');
+    if (dom.mpPanel) dom.mpPanel.classList.toggle('hidden', state.mode !== 'multiplayer');
     dom.modifierGroup.classList.toggle('hidden', state.mode !== 'time' && state.mode !== 'words');
   }
 
   function focusInput() {
     if (state.status === 'finished') return;
+    if (state.mode === 'multiplayer' && state.mpLocked) return;
     if (!dom.customTextPanel.classList.contains('hidden')) return;
     dom.typingInput.focus({ preventScroll: true });
     dom.focusOverlay.classList.add('hidden');
@@ -636,8 +650,16 @@ window.TypingRage.createEngine = function (dom) {
     dom.ghostCaret.classList.add('hidden');
     dom.drillBadge.classList.toggle('hidden', !state.isDrillRound);
 
+    state.mpLocked = state.mode === 'multiplayer' && !opts.mpUnlocked;
+
     if (state.isDrillRound) {
       appendWordsList(buildDrillWords(state.drillWords));
+      dom.quoteAuthor.classList.add('hidden');
+    } else if (state.mode === 'multiplayer') {
+      const raceWords = Array.isArray(opts.mpWords) && opts.mpWords.length > 0
+        ? opts.mpWords
+        : (state.mpWords.length > 0 ? state.mpWords : ['Waiting', 'for', 'host', 'to', 'start', 'the', 'race...']);
+      appendWordsList(raceWords);
       dom.quoteAuthor.classList.add('hidden');
     } else if (state.mode === 'time') {
       appendWordsList(generateWords(CONFIG.initialWordCount));
@@ -663,9 +685,15 @@ window.TypingRage.createEngine = function (dom) {
     dom.typingInput.value = '';
     dom.caret.classList.add('blink');
     dom.statusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
-    dom.statusText.textContent = state.mode === 'time' && !state.isDrillRound
-      ? 'Start typing to begin the timer'
-      : 'Start typing to begin the round';
+    if (state.mode === 'multiplayer') {
+      dom.statusText.textContent = state.mpLocked
+        ? 'Waiting for race countdown...'
+        : 'Race live — type fast!';
+    } else {
+      dom.statusText.textContent = state.mode === 'time' && !state.isDrillRound
+        ? 'Start typing to begin the timer'
+        : 'Start typing to begin the round';
+    }
 
     dom.resultsPanel.classList.add('hidden');
     dom.typingStage.classList.remove('hidden');
@@ -693,8 +721,36 @@ window.TypingRage.createEngine = function (dom) {
     }
   }
 
+  function emitMpProgress() {
+    if (state.mode !== 'multiplayer' || typeof state.onMpProgress !== 'function') return;
+    const totalWords = Math.max(state.words.length, 1);
+    const currentTargetLen = Math.max((state.words[state.wordIndex] || '').length, 1);
+    const partial = Math.min(state.currentInput.length / currentTargetLen, 1);
+    const progress = Math.min(100, Math.round(((state.wordIndex + partial) / totalWords) * 100));
+    const { wpm, accuracy } = computeMetrics();
+    state.onMpProgress({ progress, wpm, acc: accuracy });
+  }
+
+  function prepareMultiplayerRace(words) {
+    state.mpWords = Array.isArray(words) ? words.slice() : [];
+    resetGame({ mpWords: state.mpWords, mpUnlocked: false });
+  }
+
+  function unlockMultiplayerRace(words) {
+    if (Array.isArray(words) && words.length > 0) {
+      state.mpWords = words.slice();
+    }
+    resetGame({ mpWords: state.mpWords, mpUnlocked: true });
+    startTimer();
+    focusInput();
+  }
+
   function handleInput() {
     if (state.status === 'finished') return;
+    if (state.mode === 'multiplayer' && state.mpLocked) {
+      dom.typingInput.value = '';
+      return;
+    }
 
     const val = dom.typingInput.value;
 
@@ -744,6 +800,7 @@ window.TypingRage.createEngine = function (dom) {
 
       updateCaretPosition();
       updateLiveHud();
+      emitMpProgress();
       return;
     }
 
@@ -778,6 +835,7 @@ window.TypingRage.createEngine = function (dom) {
 
     renderCurrentWord();
     updateLiveHud();
+    emitMpProgress();
 
     if (
       (state.mode !== 'time' || state.isDrillRound) &&
@@ -817,6 +875,8 @@ window.TypingRage.createEngine = function (dom) {
     state,
     init,
     resetGame,
+    prepareMultiplayerRace,
+    unlockMultiplayerRace,
     handleInput,
     focusInput,
     updateCaretPosition,

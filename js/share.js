@@ -265,7 +265,7 @@ window.TypingRage.Share = (function () {
     );
 
     ctx.textAlign = 'right';
-    ctx.fillText(`${result.dateLabel}  •  Typing Rage v1.3.0`, W - 72, H - 64);
+    ctx.fillText(`${result.dateLabel}  •  Typing Rage v2.0.0`, W - 72, H - 64);
     ctx.textAlign = 'left';
   }
 
