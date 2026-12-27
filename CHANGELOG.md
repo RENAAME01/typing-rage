@@ -3,7 +3,7 @@
 ## v2.0.0 (2026-12-26)
 - Add Cloudflare Workers + SQLite Durable Objects WebSocket multiplayer backend (`worker/`) with room codes, 6-player lobbies, 3s countdown alarm, live progress sync, and rematch flow
 - Add GitHub Actions workflow (`.github/workflows/deploy-worker.yml`) to auto-deploy the Cloudflare Worker on push to `main`
-- Add `Race` mode tab, room lobby/track UI, invite link (`?room=CODE`), and WebSocket client (`js/multiplayer.js`)
+- Add `Race` mode tab, live animated racing-car track lanes with finish line & real-time rank badges, invite link (`?room=CODE`), and WebSocket client (`js/multiplayer.js`)
 - Hook multiplayer race state, lock/unlock, live progress throttling, and finish reporting into `js/engine.js` and `js/main.js`
 
 ## v1.3.0 (2026-12-23)

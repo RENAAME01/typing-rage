@@ -18,8 +18,38 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     players: [],
     words: [],
     countdownTimer: null,
-    lastProgressSentAt: 0
+    lastProgressSentAt: 0,
+    laneMap: new Map(),
+    laneOrder: []
   };
+
+  const CAR_PALETTE = [
+    { body: '#38bdf8', accent: '#bae6fd', trail: 'rgba(56, 189, 248, 0.24)' },
+    { body: '#34d399', accent: '#a7f3d0', trail: 'rgba(52, 211, 153, 0.24)' },
+    { body: '#fb7185', accent: '#fecdd3', trail: 'rgba(251, 113, 133, 0.24)' },
+    { body: '#a78bfa', accent: '#ddd6fe', trail: 'rgba(167, 139, 250, 0.24)' },
+    { body: '#fb923c', accent: '#fed7aa', trail: 'rgba(251, 146, 60, 0.24)' }
+  ];
+
+  const SELF_CAR = { body: '#f59e0b', accent: '#fef08a', trail: 'rgba(245, 158, 11, 0.28)' };
+
+  function buildCarSvg(colors) {
+    return `
+      <svg viewBox="0 0 64 30" width="44" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path class="mp-car-exhaust" d="M2 17 L10 14 L8 18 L11 21 L2 19 Z" fill="#fb923c" />
+        <path d="M10 18 L13 11 L22 7 L39 7 L49 12 L59 14 C61.2 14.5 62 16.2 62 18.5 L62 21 L10 21 Z" fill="${colors.body}" />
+        <path d="M23 9 L37 9 L44 13 L18 13 Z" fill="#0f172a" fill-opacity="0.82" />
+        <path d="M24 9.6 L36 9.6 L41 12.4 L21 12.4 Z" fill="${colors.accent}" fill-opacity="0.35" />
+        <rect x="8" y="10" width="5" height="2.4" rx="1" fill="${colors.accent}" />
+        <rect x="57" y="15.2" width="4.5" height="2.4" rx="1" fill="#fef08a" />
+        <rect x="10" y="15.5" width="3" height="2.4" rx="1" fill="#ef4444" />
+        <circle cx="21" cy="22" r="5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.6" />
+        <circle cx="21" cy="22" r="1.8" fill="#cbd5e1" />
+        <circle cx="49" cy="22" r="5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.6" />
+        <circle cx="49" cy="22" r="1.8" fill="#cbd5e1" />
+      </svg>
+    `;
+  }
 
   function getDefaultServerUrl() {
     try {
@@ -101,68 +131,136 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     mp.countdownTimer = setInterval(update, 120);
   }
 
+  function getCarColors(playerId, laneIdx) {
+    if (playerId === mp.playerId) return SELF_CAR;
+    return CAR_PALETTE[laneIdx % CAR_PALETTE.length];
+  }
+
+  function createLaneNode(p, isMe, laneIdx) {
+    const colors = getCarColors(p.id, laneIdx);
+
+    const row = document.createElement('div');
+    row.className = 'surface-elevated rounded-lg px-3 py-2 flex flex-col gap-1.5';
+
+    const header = document.createElement('div');
+    header.className = 'flex items-center justify-between gap-2 text-xs';
+
+    const left = document.createElement('div');
+    left.className = 'flex items-center gap-1.5 min-w-0';
+
+    const rankBadge = document.createElement('span');
+    rankBadge.className = 'px-1.5 py-0.5 rounded font-mono-code font-bold text-[10px]';
+    left.appendChild(rankBadge);
+
+    const nameEl = document.createElement('span');
+    nameEl.className = `font-semibold truncate ${isMe ? 'text-accent' : 'text-main'}`;
+    left.appendChild(nameEl);
+
+    const hostTag = document.createElement('span');
+    hostTag.className = 'hidden px-1.5 py-0.5 rounded bg-slate-500/20 text-dim text-[10px] font-medium';
+    hostTag.textContent = 'Host';
+    left.appendChild(hostTag);
+
+    const right = document.createElement('div');
+    right.className = 'flex items-center gap-2.5 font-mono-code text-[11px] shrink-0';
+
+    const pctSpan = document.createElement('span');
+    pctSpan.className = 'text-dim';
+    const wpmSpan = document.createElement('span');
+    wpmSpan.className = 'text-main font-semibold';
+    const accSpan = document.createElement('span');
+    accSpan.className = 'text-dim';
+    right.appendChild(pctSpan);
+    right.appendChild(wpmSpan);
+    right.appendChild(accSpan);
+
+    header.appendChild(left);
+    header.appendChild(right);
+
+    const road = document.createElement('div');
+    road.className = 'mp-road';
+    road.style.setProperty('--car-trail', colors.trail);
+
+    const trail = document.createElement('div');
+    trail.className = 'mp-trail';
+
+    const finishLine = document.createElement('div');
+    finishLine.className = 'mp-finish-line';
+
+    const carWrap = document.createElement('div');
+    carWrap.className = 'mp-car-wrap';
+    carWrap.innerHTML = buildCarSvg(colors);
+
+    road.appendChild(trail);
+    road.appendChild(finishLine);
+    road.appendChild(carWrap);
+
+    row.appendChild(header);
+    row.appendChild(road);
+
+    return { row, rankBadge, nameEl, hostTag, pctSpan, wpmSpan, accSpan, road, carWrap, isMe };
+  }
+
   function renderPlayers() {
     if (!dom.mpTrackList) return;
-    dom.mpTrackList.innerHTML = '';
 
-    mp.players.forEach((p) => {
+    const liveIds = new Set(mp.players.map((p) => p.id));
+
+    for (const [id, lane] of mp.laneMap.entries()) {
+      if (!liveIds.has(id)) {
+        lane.row.remove();
+        mp.laneMap.delete(id);
+      }
+    }
+    mp.laneOrder = mp.laneOrder.filter((id) => liveIds.has(id));
+
+    const byId = new Map();
+    const liveRankById = new Map();
+    mp.players.forEach((p, idx) => {
+      byId.set(p.id, p);
+      liveRankById.set(p.id, p.finished && p.finishRank > 0 ? p.finishRank : idx + 1);
+      if (!mp.laneOrder.includes(p.id)) {
+        mp.laneOrder.push(p.id);
+      }
+    });
+
+    mp.laneOrder.forEach((id, laneIdx) => {
+      const p = byId.get(id);
+      if (!p) return;
       const isMe = p.id === mp.playerId;
       const isRoomHost = p.id === mp.hostId;
 
-      const row = document.createElement('div');
-      row.className = 'surface-elevated rounded-lg px-3 py-2 flex flex-col gap-1.5';
-
-      const header = document.createElement('div');
-      header.className = 'flex items-center justify-between gap-2 text-xs';
-
-      const left = document.createElement('div');
-      left.className = 'flex items-center gap-1.5 min-w-0';
-
-      if (p.finished && p.finishRank > 0) {
-        const rankBadge = document.createElement('span');
-        rankBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-accent font-mono-code font-bold text-[10px]';
-        rankBadge.textContent = `#${p.finishRank}`;
-        left.appendChild(rankBadge);
+      let lane = mp.laneMap.get(id);
+      if (!lane || lane.isMe !== isMe) {
+        if (lane) lane.row.remove();
+        lane = createLaneNode(p, isMe, laneIdx);
+        mp.laneMap.set(id, lane);
+        dom.mpTrackList.appendChild(lane.row);
       }
 
-      const nameEl = document.createElement('span');
-      nameEl.className = `font-semibold truncate ${isMe ? 'text-accent' : 'text-main'}`;
-      nameEl.textContent = p.name + (isMe ? ' (You)' : '');
-      left.appendChild(nameEl);
-
-      if (isRoomHost) {
-        const hostTag = document.createElement('span');
-        hostTag.className = 'px-1.5 py-0.5 rounded bg-slate-500/20 text-dim text-[10px] font-medium';
-        hostTag.textContent = 'Host';
-        left.appendChild(hostTag);
+      const rank = liveRankById.get(id) || laneIdx + 1;
+      const showRank = mp.roomStatus !== 'lobby';
+      lane.rankBadge.classList.toggle('hidden', !showRank);
+      if (showRank) {
+        lane.rankBadge.textContent = `#${rank}`;
+        lane.rankBadge.className = p.finished
+          ? 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono-code font-bold text-[10px]'
+          : rank === 1
+            ? 'px-1.5 py-0.5 rounded bg-amber-500/20 text-accent font-mono-code font-bold text-[10px]'
+            : 'px-1.5 py-0.5 rounded bg-slate-500/20 text-sub font-mono-code font-bold text-[10px]';
       }
 
-      const right = document.createElement('div');
-      right.className = 'flex items-center gap-3 font-mono-code text-[11px] shrink-0';
-      const wpmSpan = document.createElement('span');
-      wpmSpan.className = 'text-main font-semibold';
-      wpmSpan.textContent = `${p.wpm} WPM`;
-      const accSpan = document.createElement('span');
-      accSpan.className = 'text-dim';
-      accSpan.textContent = `${p.acc}%`;
-      right.appendChild(wpmSpan);
-      right.appendChild(accSpan);
+      lane.nameEl.textContent = p.name + (isMe ? ' (You)' : '');
+      lane.hostTag.classList.toggle('hidden', !isRoomHost);
 
-      header.appendChild(left);
-      header.appendChild(right);
+      const pct = Math.max(0, Math.min(100, Math.round(p.progress || 0)));
+      lane.pctSpan.textContent = `${pct}%`;
+      lane.wpmSpan.textContent = `${p.wpm} WPM`;
+      lane.accSpan.textContent = `${p.acc}%`;
 
-      const barTrack = document.createElement('div');
-      barTrack.className = 'w-full h-1.5 rounded-full bg-slate-500/20 overflow-hidden';
-      const barFill = document.createElement('div');
-      barFill.className = `h-full rounded-full transition-all duration-150 ${
-        p.finished ? 'bg-emerald-400' : isMe ? 'bg-amber-400' : 'bg-sky-400'
-      }`;
-      barFill.style.width = `${Math.max(2, Math.min(100, p.progress))}%`;
-      barTrack.appendChild(barFill);
-
-      row.appendChild(header);
-      row.appendChild(barTrack);
-      dom.mpTrackList.appendChild(row);
+      lane.road.style.setProperty('--p', String(pct / 100));
+      lane.carWrap.classList.toggle('is-racing', mp.roomStatus === 'racing' && !p.finished && pct > 0);
+      lane.carWrap.classList.toggle('is-finished', Boolean(p.finished));
     });
   }
 
@@ -307,6 +405,9 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
       mp.status = 'disconnected';
       mp.roomStatus = 'lobby';
       mp.players = [];
+      mp.laneMap.clear();
+      mp.laneOrder = [];
+      if (dom.mpTrackList) dom.mpTrackList.innerHTML = '';
       updateRoomUi();
       setStatusMessage(
         wasConnected ? 'Disconnected from room.' : 'Could not connect — check your Worker URL.',
@@ -356,6 +457,9 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     mp.hostId = '';
     mp.players = [];
     mp.words = [];
+    mp.laneMap.clear();
+    mp.laneOrder = [];
+    if (dom.mpTrackList) dom.mpTrackList.innerHTML = '';
     if (clearMsg) setStatusMessage('', false);
     updateRoomUi();
   }

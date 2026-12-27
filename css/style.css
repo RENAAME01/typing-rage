@@ -373,3 +373,102 @@
         margin-bottom: 0.5rem;
       }
     }
+
+    .mp-road {
+      position: relative;
+      height: 36px;
+      border-radius: 0.5rem;
+      background: linear-gradient(180deg, rgba(15, 17, 23, 0.72) 0%, rgba(22, 25, 34, 0.9) 100%);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    html[data-theme="light"] .mp-road {
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+    }
+
+    .mp-road::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 18px;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(148, 163, 184, 0.28) 0 12px,
+        transparent 12px 24px
+      );
+      pointer-events: none;
+    }
+
+    .mp-finish-line {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 12px;
+      background-image:
+        linear-gradient(45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0f172a 75%),
+        linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+      background-color: #f8fafc;
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .mp-trail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: calc((100% - 54px) * var(--p, 0) + 14px);
+      background: linear-gradient(90deg, transparent 0%, var(--car-trail, rgba(245, 158, 11, 0.22)) 100%);
+      transition: width 180ms linear;
+      pointer-events: none;
+    }
+
+    .mp-car-wrap {
+      position: absolute;
+      top: 50%;
+      left: calc((100% - 54px) * var(--p, 0) + 2px);
+      width: 44px;
+      height: 22px;
+      transform: translateY(-50%);
+      transition: left 180ms linear;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
+
+    .mp-car-wrap.is-racing {
+      animation: mpCarRumble 220ms ease-in-out infinite alternate;
+    }
+
+    .mp-car-wrap.is-finished {
+      filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.7));
+    }
+
+    .mp-car-exhaust {
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .mp-car-wrap.is-racing .mp-car-exhaust {
+      opacity: 0.95;
+      animation: mpFlame 140ms ease-in-out infinite alternate;
+    }
+
+    @keyframes mpCarRumble {
+      0% { transform: translateY(calc(-50% - 0.5px)); }
+      100% { transform: translateY(calc(-50% + 0.5px)); }
+    }
+
+    @keyframes mpFlame {
+      0% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
