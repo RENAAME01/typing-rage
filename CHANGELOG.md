@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.2.0 (2026-12-28)
+- Add prominent **Multiplayer Race Arena** hero banner with live animated racing lanes and direct lobby CTA
+- Add live animated racing-car track lanes with finish line and real-time rank badges in multiplayer Race mode
+- Redesign app logo (`assets/favicon.svg`) with a minimal pitch-black and white keycap monogram
+
+## v2.1.0 (2026-12-28)
+- Add PWA installability (`manifest.json`, `sw.js`, `assets/icon-192.png`, `assets/icon-512.png`) with offline app-shell caching and header **Install App** button
+
 ## v2.0.0 (2026-12-26)
 - Add Cloudflare Workers + SQLite Durable Objects WebSocket multiplayer backend (`worker/`) with room codes, 6-player lobbies, 3s countdown alarm, live progress sync, and rematch flow
 - Add GitHub Actions workflow (`.github/workflows/deploy-worker.yml`) to auto-deploy the Cloudflare Worker on push to `main`
