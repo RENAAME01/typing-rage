@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Typing Rage — Typing Game</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="apple-touch-icon" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="stylesheet" href="dist/output.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,6 +28,14 @@
     </div>
 
     <div class="flex items-center gap-2">
+      <button type="button" id="install-app-btn" title="Install Typing Rage App"
+        class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-accent hover:bg-amber-500/25 text-xs font-semibold cursor-pointer transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+        </svg>
+        <span class="hidden sm:inline">Install App</span>
+      </button>
+
       <button type="button" id="customize-toggle" aria-expanded="false" aria-controls="customize-drawer"
         class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg surface-card text-sub hover:text-main text-xs font-medium cursor-pointer">
         <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -60,6 +71,45 @@
   </header>
 
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center py-3">
+
+    <section id="mp-hero-banner" class="mp-hero-banner rounded-2xl p-4 sm:p-5 mb-4 relative overflow-hidden">
+      <div class="mp-hero-glow" aria-hidden="true"></div>
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1.5">
+          <div class="inline-flex items-center gap-2 self-start px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+            <span class="mp-live-dot"></span>
+            Live Multiplayer &bull; Up to 6 Players
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold tracking-tight text-main leading-tight">
+            Race Friends in Real Time
+          </h2>
+          <p class="text-xs text-sub max-w-md leading-relaxed">
+            Create a private room, share the invite link, and watch live racing cars speed across the track with real-time WPM &amp; rank badges.
+          </p>
+        </div>
+        <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+          <button type="button" id="mp-hero-cta"
+            onclick="document.querySelector('[data-mode=multiplayer]')?.click(); document.getElementById('mp-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });"
+            class="mp-hero-cta inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-950 cursor-pointer">
+            <span>Enter Race Arena</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+          <span class="text-[11px] text-dim text-center sm:text-right">Instant lobby &bull; No sign-up</span>
+        </div>
+      </div>
+      <div class="mp-hero-track mt-3.5" aria-hidden="true">
+        <div class="mp-hero-lane">
+          <span class="mp-hero-car mp-hero-car-1"></span>
+          <span class="mp-hero-finish"></span>
+        </div>
+        <div class="mp-hero-lane">
+          <span class="mp-hero-car mp-hero-car-2"></span>
+          <span class="mp-hero-finish"></span>
+        </div>
+      </div>
+    </section>
 
     <section id="customize-drawer" class="hidden surface-card rounded-xl p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
       <div>
@@ -482,7 +532,7 @@
 
   <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-dim">
     <span>Best WPM (<span id="footer-duration">30s</span>): <strong id="footer-best" class="text-sub font-mono-code">0</strong></span>
-    <span>Typing Rage v2.0.0</span>
+    <span>Typing Rage v2.1.0</span>
   </footer>
 
   <script defer src="js/config.js"></script>
