@@ -1,7 +1,7 @@
 window.TypingRage = window.TypingRage || {};
 
 window.TypingRage.CONFIG = {
-  version: '2.0.0',
+  version: '2.1.0',
   defaultMode: 'time',
   defaultDuration: 30,
   defaultWordTarget: 25,
