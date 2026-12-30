@@ -1,4 +1,4 @@
-const CACHE_NAME = 'typing-rage-v2.1.0';
+const CACHE_NAME = 'typing-rage-v2.2.1';
 
 const APP_SHELL = [
   './',

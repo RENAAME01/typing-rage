@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.2.1 (2026-12-30)
+- Fix invisible **Enter Race Arena** button and unstyled multiplayer hero banner by recompiling `dist/output.css` and adding `?v=2.2.1` cache busting + `sw.js` cache bump
+- Highlight the `Race` mode tab with a live status dot and add light-theme styling for the multiplayer hero banner
+
 ## v2.2.0 (2026-12-28)
 - Add prominent **Multiplayer Race Arena** hero banner with live animated racing lanes and direct lobby CTA
 - Add live animated racing-car track lanes with finish line and real-time rank badges in multiplayer Race mode

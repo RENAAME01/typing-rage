@@ -506,8 +506,14 @@
   100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
 }
 
+html[data-theme="light"] .mp-hero-banner {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, #ffffff 60%, rgba(251, 146, 60, 0.14) 100%);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
 .mp-hero-cta {
   background: linear-gradient(135deg, #f59e0b 0%, #fb923c 100%);
+  color: #020617;
   box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }

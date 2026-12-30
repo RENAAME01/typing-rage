@@ -10,11 +10,11 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="dist/output.css" />
+  <link rel="stylesheet" href="dist/output.css?v=2.2.1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2.2.1" />
 </head>
 <body class="flex flex-col min-h-screen selection:bg-amber-500/30">
 
@@ -90,7 +90,7 @@
         <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
           <button type="button" id="mp-hero-cta"
             onclick="document.querySelector('[data-mode=multiplayer]')?.click(); document.getElementById('mp-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });"
-            class="mp-hero-cta inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-950 cursor-pointer">
+            class="mp-hero-cta inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 font-bold text-sm text-slate-950 cursor-pointer shadow-lg shadow-amber-500/25">
             <span>Enter Race Arena</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -161,7 +161,7 @@
         <button type="button" data-mode="quote" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Quote</button>
         <button type="button" data-mode="code" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Code</button>
         <button type="button" data-mode="custom" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Custom</button>
-        <button type="button" data-mode="multiplayer" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Race</button>
+        <button type="button" data-mode="multiplayer" class="mode-btn pill-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold text-accent cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Race</button>
       </div>
 
       <div id="modifier-group" class="flex items-center gap-1">
@@ -532,7 +532,7 @@
 
   <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-dim">
     <span>Best WPM (<span id="footer-duration">30s</span>): <strong id="footer-best" class="text-sub font-mono-code">0</strong></span>
-    <span>Typing Rage v2.1.0</span>
+    <span>Typing Rage v2.2.1</span>
   </footer>
 
   <script defer src="js/config.js"></script>
