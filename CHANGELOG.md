@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.3.0 (2026-12-30)
+- Redesign multiplayer track into a Nitro-style multi-lane sunset highway arena with top mini-map HUD (player dots, finish flag, `%`, live rank `2/4`) and 4 stylized arcade car models (`Supercar`, `Tuner`, `Drift`, `Hatch`) with reflections and spinning wheels
+- Add pre-race lobby garage to pick car model and paint color (synced live to all players and persisted in `localStorage`)
+- Add strict Ready system: non-host players toggle **Ready / Ready ✓**, and Host **Start Race** stays disabled (enforced on both client and Cloudflare Worker) until every player is ready
+
 ## v2.2.1 (2026-12-30)
 - Fix invisible **Enter Race Arena** button and unstyled multiplayer hero banner by recompiling `dist/output.css` and adding `?v=2.2.1` cache busting + `sw.js` cache bump
 - Highlight the `Race` mode tab with a live status dot and add light-theme styling for the multiplayer hero banner

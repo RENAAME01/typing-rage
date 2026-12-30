@@ -1,7 +1,7 @@
 window.TypingRage = window.TypingRage || {};
 
 window.TypingRage.CONFIG = {
-  version: '2.2.1',
+  version: '2.3.0',
   defaultMode: 'time',
   defaultDuration: 30,
   defaultWordTarget: 25,
@@ -17,6 +17,7 @@ window.TypingRage.CONFIG = {
   historyKey: 'typingrage_history',
   mpServerKey: 'typingrage_mp_server',
   mpNameKey: 'typingrage_mp_name',
+  mpCarKey: 'typingrage_mp_car',
   defaultMpServer: 'wss://typing-rage-multiplayer.knegi9942.workers.dev',
   defaultCustomText: 'Practice makes permanent so focus on clean accuracy before pushing raw speed every single day.'
 };

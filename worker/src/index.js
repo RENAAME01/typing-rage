@@ -24,6 +24,8 @@ const WORD_BANK = [
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_PLAYERS = 6;
 const ALLOWED_WORD_COUNTS = [25, 40, 60];
+const ALLOWED_CARS = ['supercar', 'tuner', 'sedan', 'hatch'];
+const ALLOWED_COLORS = ['#f59e0b', '#ef4444', '#3b82f6', '#2dd4bf', '#a855f7', '#f1f5f9'];
 
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/(typingrage\.)?karannegi\.com$/i,
@@ -100,6 +102,8 @@ export class RaceRoom extends DurableObject {
         this.players.set(meta.id, {
           id: meta.id,
           name: meta.name || 'Racer',
+          carType: ALLOWED_CARS.includes(meta.carType) ? meta.carType : 'supercar',
+          carColor: ALLOWED_COLORS.includes(meta.carColor) ? meta.carColor : '#f59e0b',
           ready: Boolean(meta.ready),
           progress: meta.progress || 0,
           wpm: meta.wpm || 0,
@@ -139,11 +143,17 @@ export class RaceRoom extends DurableObject {
 
     const playerId = crypto.randomUUID().slice(0, 8);
     const initialName = sanitizeName(url.searchParams.get('name'));
+    const reqCar = url.searchParams.get('carType');
+    const reqColor = url.searchParams.get('carColor');
+    const fallbackColor = ALLOWED_COLORS[this.players.size % ALLOWED_COLORS.length];
+    const fallbackCar = ALLOWED_CARS[this.players.size % ALLOWED_CARS.length];
 
     this.ctx.acceptWebSocket(server);
     const player = {
       id: playerId,
       name: initialName,
+      carType: ALLOWED_CARS.includes(reqCar) ? reqCar : fallbackCar,
+      carColor: ALLOWED_COLORS.includes(reqColor) ? reqColor : fallbackColor,
       ready: false,
       progress: 0,
       wpm: 0,
@@ -182,6 +192,17 @@ export class RaceRoom extends DurableObject {
     switch (msg.type) {
       case 'join': {
         player.name = sanitizeName(msg.name);
+        if (ALLOWED_CARS.includes(msg.carType)) player.carType = msg.carType;
+        if (ALLOWED_COLORS.includes(msg.carColor)) player.carColor = msg.carColor;
+        ws.serializeAttachment({ ...player, roomId: this.roomId });
+        this.broadcastState();
+        break;
+      }
+
+      case 'set_car': {
+        if (this.status !== 'lobby') return;
+        if (ALLOWED_CARS.includes(msg.carType)) player.carType = msg.carType;
+        if (ALLOWED_COLORS.includes(msg.carColor)) player.carColor = msg.carColor;
         ws.serializeAttachment({ ...player, roomId: this.roomId });
         this.broadcastState();
         break;
@@ -198,7 +219,7 @@ export class RaceRoom extends DurableObject {
       }
 
       case 'ready': {
-        if (this.status !== 'lobby') return;
+        if (this.status !== 'lobby' || player.id === this.hostId) return;
         player.ready = Boolean(msg.ready);
         ws.serializeAttachment({ ...player, roomId: this.roomId });
         this.broadcastState();
@@ -207,6 +228,11 @@ export class RaceRoom extends DurableObject {
 
       case 'start_race': {
         if (player.id !== this.hostId || this.status === 'countdown' || this.status === 'racing') return;
+        const others = Array.from(this.players.values()).filter((p) => p.id !== this.hostId);
+        if (others.length > 0 && !others.every((p) => p.ready)) {
+          this.sendTo(ws, { type: 'error', message: 'All players must click Ready before starting.' });
+          return;
+        }
         this.status = 'countdown';
         this.words = generateWords(this.wordCount);
         this.finishCounter = 0;
