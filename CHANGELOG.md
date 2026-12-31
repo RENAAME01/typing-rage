@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.4.0 (2026-12-31)
+- Add landing **Choose Your Mode** entry screen (Single Player vs. Multiplayer & Race) with direct `?room=` invite bypass and quick header mode switcher
+- Keep Single Player mode pure and uncluttered with normal typing UI (`Time`, `Words`, `Quote`, `Code`, `Custom`)
+- Add full **Race Hub** with 3 modes sharing the Nitro-style highway arena & car/paint garage:
+  - **Race with AI**: 3 realistic AI bots (`Easy`, `Medium`, `Hard`, `Mixed`) with burst/pause pacing, offline ready
+  - **Race with Ghost**: Race your recorded Personal Best Ghost replay (saved per word count in `localStorage`) or selectable pace (`50`, `75`, `100` WPM) with translucent cyan ghost car
+  - **Custom Room**: Host/Join real-time multiplayer rooms with live synced cars, invite links, and strict Ready gate
+
 ## v2.3.0 (2026-12-30)
 - Redesign multiplayer track into a Nitro-style multi-lane sunset highway arena with top mini-map HUD (player dots, finish flag, `%`, live rank `2/4`) and 4 stylized arcade car models (`Supercar`, `Tuner`, `Drift`, `Hatch`) with reflections and spinning wheels
 - Add pre-race lobby garage to pick car model and paint color (synced live to all players and persisted in `localStorage`)

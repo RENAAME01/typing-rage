@@ -4,6 +4,15 @@
   const { Storage, Audio, Share, createEngine, createMultiplayer } = window.TypingRage;
 
   const dom = {
+    brandHomeBtn: document.getElementById('brand-home-btn'),
+    headerModeSwitch: document.getElementById('header-mode-switch'),
+    navSingleBtn: document.getElementById('nav-single-btn'),
+    navRaceBtn: document.getElementById('nav-race-btn'),
+    entryScreen: document.getElementById('entry-screen'),
+    entrySingleBtn: document.getElementById('entry-single-btn'),
+    entryMultiBtn: document.getElementById('entry-multi-btn'),
+    gameWorkspace: document.getElementById('game-workspace'),
+    spToolbar: document.getElementById('sp-toolbar'),
     customizeToggle: document.getElementById('customize-toggle'),
     customizeDrawer: document.getElementById('customize-drawer'),
     themeChoiceBtns: document.querySelectorAll('.theme-choice-btn'),
@@ -29,6 +38,13 @@
     optsCustom: document.getElementById('opts-custom'),
     optsMultiplayer: document.getElementById('opts-multiplayer'),
     mpPanel: document.getElementById('mp-panel'),
+    raceSubmodeBtns: document.querySelectorAll('.race-tab-btn'),
+    mpRoomHeader: document.getElementById('mp-room-header'),
+    mpAiBar: document.getElementById('mp-ai-bar'),
+    mpAiDiffBtns: document.querySelectorAll('.mp-ai-diff-btn'),
+    mpGhostBar: document.getElementById('mp-ghost-bar'),
+    mpGhostPaceBtns: document.querySelectorAll('.mp-ghost-pace-btn'),
+    mpGhostPbLabel: document.getElementById('mp-ghost-pb-label'),
     mpConnectView: document.getElementById('mp-connect-view'),
     mpRoomView: document.getElementById('mp-room-view'),
     mpServerToggle: document.getElementById('mp-server-toggle'),
@@ -127,9 +143,37 @@
   state.onMpProgress = multiplayer.reportProgress;
   state.onMpFinish = multiplayer.reportFinish;
 
+  let appView = 'entry';
+  let lastSingleMode = 'time';
+
+  function setAppView(view, raceSubmode) {
+    appView = view;
+    const isEntry = view === 'entry';
+
+    if (dom.entryScreen) dom.entryScreen.classList.toggle('hidden', !isEntry);
+    if (dom.gameWorkspace) dom.gameWorkspace.classList.toggle('hidden', isEntry);
+    if (dom.headerModeSwitch) dom.headerModeSwitch.classList.toggle('hidden', isEntry);
+
+    if (dom.navSingleBtn) dom.navSingleBtn.classList.toggle('active', view === 'single');
+    if (dom.navRaceBtn) dom.navRaceBtn.classList.toggle('active', view === 'race');
+
+    if (isEntry) {
+      multiplayer.disconnect(true);
+      dom.typingInput.blur();
+      return;
+    }
+
+    if (view === 'single') {
+      selectMode(lastSingleMode || 'time');
+    } else if (view === 'race') {
+      selectMode('multiplayer', raceSubmode || multiplayer.state.submode || 'ai');
+    }
+  }
+
   dom.typingInput.addEventListener('input', engine.handleInput);
 
   dom.typingInput.addEventListener('blur', () => {
+    if (appView === 'entry') return;
     if (state.mode === 'multiplayer' && state.mpLocked) return;
     if (state.status !== 'finished' && dom.customTextPanel.classList.contains('hidden')) {
       dom.focusOverlay.classList.remove('hidden');
@@ -160,6 +204,8 @@
 
   document.addEventListener('keydown', (e) => {
     checkCapsLock(e);
+    if (appView === 'entry') return;
+
     if (dom.shareModal && !dom.shareModal.classList.contains('hidden')) {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -207,8 +253,21 @@
 
   document.addEventListener('keyup', checkCapsLock);
 
-  dom.restartBtn.addEventListener('click', () => engine.resetGame());
-  dom.playAgainBtn.addEventListener('click', () => engine.resetGame());
+  dom.restartBtn.addEventListener('click', () => {
+    if (state.mode === 'multiplayer') {
+      multiplayer.handleRematch();
+    } else {
+      engine.resetGame();
+    }
+  });
+
+  dom.playAgainBtn.addEventListener('click', () => {
+    if (state.mode === 'multiplayer') {
+      multiplayer.handleRematch();
+    } else {
+      engine.resetGame();
+    }
+  });
 
   dom.practiceMissedBtn.addEventListener('click', () => {
     state.drillWords = Array.from(new Set(state.missedWords));
@@ -249,25 +308,25 @@
   dom.customizeToggle.addEventListener('click', () => {
     const isHidden = dom.customizeDrawer.classList.toggle('hidden');
     dom.customizeToggle.setAttribute('aria-expanded', String(!isHidden));
-    engine.focusInput();
+    if (appView !== 'entry') engine.focusInput();
   });
 
   dom.themeToggle.addEventListener('click', () => {
     engine.applyTheme(state.theme === 'light' ? 'dark' : 'light');
-    engine.focusInput();
+    if (appView !== 'entry') engine.focusInput();
   });
 
   dom.themeChoiceBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       engine.applyTheme(btn.dataset.themeChoice);
-      engine.focusInput();
+      if (appView !== 'entry') engine.focusInput();
     });
   });
 
   dom.caretBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       engine.applyCaretStyle(btn.dataset.caret);
-      engine.focusInput();
+      if (appView !== 'entry') engine.focusInput();
     });
   });
 
@@ -277,14 +336,14 @@
     } else {
       engine.applySoundPack('off');
     }
-    engine.focusInput();
+    if (appView !== 'entry') engine.focusInput();
   });
 
   dom.soundPackBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       engine.applySoundPack(btn.dataset.sound);
       Audio.playKeySound(false);
-      engine.focusInput();
+      if (appView !== 'entry') engine.focusInput();
     });
   });
 
@@ -293,16 +352,19 @@
       engine.applyGhostMode(btn.dataset.ghost);
       if (state.status === 'idle') engine.updateGhostBadge();
       else if (state.status === 'running') engine.resetGame();
-      engine.focusInput();
+      if (appView !== 'entry') engine.focusInput();
     });
   });
 
-  function selectMode(newMode) {
+  function selectMode(newMode, raceSubmode) {
     if (!newMode) return;
     if (state.mode === 'multiplayer' && newMode !== 'multiplayer') {
       multiplayer.disconnect(true);
     }
     state.mode = newMode;
+    if (newMode !== 'multiplayer') {
+      lastSingleMode = newMode;
+    }
     dom.modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === newMode));
 
     if (newMode === 'custom') {
@@ -313,7 +375,7 @@
       dom.customTextarea.focus();
     } else if (newMode === 'multiplayer') {
       dom.customTextPanel.classList.add('hidden');
-      engine.prepareMultiplayerRace([]);
+      multiplayer.setSubmode(raceSubmode || multiplayer.state.submode || 'ai');
     } else {
       dom.customTextPanel.classList.add('hidden');
       engine.resetGame();
@@ -323,6 +385,22 @@
   dom.modeButtons.forEach((btn) => {
     btn.addEventListener('click', () => selectMode(btn.dataset.mode));
   });
+
+  if (dom.entrySingleBtn) {
+    dom.entrySingleBtn.addEventListener('click', () => setAppView('single'));
+  }
+  if (dom.entryMultiBtn) {
+    dom.entryMultiBtn.addEventListener('click', () => setAppView('race', 'ai'));
+  }
+  if (dom.brandHomeBtn) {
+    dom.brandHomeBtn.addEventListener('click', () => setAppView('entry'));
+  }
+  if (dom.navSingleBtn) {
+    dom.navSingleBtn.addEventListener('click', () => setAppView('single'));
+  }
+  if (dom.navRaceBtn) {
+    dom.navRaceBtn.addEventListener('click', () => setAppView('race'));
+  }
 
   dom.editCustomBtn.addEventListener('click', () => {
     dom.customTextarea.value = state.customText;
@@ -420,7 +498,7 @@
   });
 
   window.addEventListener('resize', () => {
-    if (state.status !== 'finished') {
+    if (appView !== 'entry' && state.status !== 'finished') {
       engine.updateCaretPosition();
       engine.updateGhostCaret();
     }
@@ -455,7 +533,11 @@
   window.addEventListener('load', () => {
     engine.init();
     const inviteRoom = multiplayer.init();
-    if (inviteRoom) selectMode('multiplayer');
+    if (inviteRoom) {
+      setAppView('race', 'room');
+    } else {
+      setAppView('entry');
+    }
 
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -43,6 +43,7 @@ window.TypingRage.createEngine = function (dom) {
     activeGhostWpm: 0,
     mpLocked: false,
     mpWords: [],
+    mpSubmode: 'ai',
     onMpProgress: null,
     onMpFinish: null
   };
@@ -59,7 +60,11 @@ window.TypingRage.createEngine = function (dom) {
 
   function getModeKey() {
     if (state.isDrillRound) return 'drill';
-    if (state.mode === 'multiplayer') return 'multiplayer';
+    if (state.mode === 'multiplayer') {
+      if (state.mpSubmode === 'ai') return 'race_ai';
+      if (state.mpSubmode === 'ghost') return 'race_ghost';
+      return 'multiplayer';
+    }
     if (state.mode === 'time') return `time_${state.duration}`;
     if (state.mode === 'words') return `words_${state.wordTarget}`;
     if (state.mode === 'quote') return `quote_${state.quoteFilter}`;
@@ -69,7 +74,11 @@ window.TypingRage.createEngine = function (dom) {
 
   function getModeDisplayName() {
     if (state.isDrillRound) return 'Missed Drill';
-    if (state.mode === 'multiplayer') return 'Race';
+    if (state.mode === 'multiplayer') {
+      if (state.mpSubmode === 'ai') return 'Race (AI)';
+      if (state.mpSubmode === 'ghost') return 'Race (Ghost)';
+      return 'Race (Room)';
+    }
     if (state.mode === 'time') return `${state.duration}s`;
     if (state.mode === 'words') return `${state.wordTarget} words`;
     if (state.mode === 'quote') return `Quote (${state.quoteFilter})`;
@@ -601,13 +610,15 @@ window.TypingRage.createEngine = function (dom) {
   }
 
   function updateToolbarVisibility() {
+    const isMp = state.mode === 'multiplayer';
+    if (dom.spToolbar) dom.spToolbar.classList.toggle('hidden', isMp);
     dom.optsTime.classList.toggle('hidden', state.mode !== 'time');
     dom.optsWords.classList.toggle('hidden', state.mode !== 'words');
     dom.optsQuote.classList.toggle('hidden', state.mode !== 'quote');
     dom.optsCode.classList.toggle('hidden', state.mode !== 'code');
     dom.optsCustom.classList.toggle('hidden', state.mode !== 'custom');
-    if (dom.optsMultiplayer) dom.optsMultiplayer.classList.toggle('hidden', state.mode !== 'multiplayer');
-    if (dom.mpPanel) dom.mpPanel.classList.toggle('hidden', state.mode !== 'multiplayer');
+    if (dom.optsMultiplayer) dom.optsMultiplayer.classList.toggle('hidden', !isMp);
+    if (dom.mpPanel) dom.mpPanel.classList.toggle('hidden', !isMp);
     dom.modifierGroup.classList.toggle('hidden', state.mode !== 'time' && state.mode !== 'words');
   }
 
@@ -656,9 +667,12 @@ window.TypingRage.createEngine = function (dom) {
       appendWordsList(buildDrillWords(state.drillWords));
       dom.quoteAuthor.classList.add('hidden');
     } else if (state.mode === 'multiplayer') {
+      const fallbackWords = state.mpSubmode === 'room'
+        ? ['Waiting', 'for', 'host', 'to', 'start', 'the', 'race...']
+        : ['Pick', 'your', 'car', 'and', 'click', 'Start', 'Race...'];
       const raceWords = Array.isArray(opts.mpWords) && opts.mpWords.length > 0
         ? opts.mpWords
-        : (state.mpWords.length > 0 ? state.mpWords : ['Waiting', 'for', 'host', 'to', 'start', 'the', 'race...']);
+        : (state.mpWords.length > 0 ? state.mpWords : fallbackWords);
       appendWordsList(raceWords);
       dom.quoteAuthor.classList.add('hidden');
     } else if (state.mode === 'time') {
@@ -875,6 +889,7 @@ window.TypingRage.createEngine = function (dom) {
     state,
     init,
     resetGame,
+    generateWords,
     prepareMultiplayerRace,
     unlockMultiplayerRace,
     handleInput,

@@ -10,24 +10,28 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="dist/output.css?v=2.3.0" />
+  <link rel="stylesheet" href="dist/output.css?v=2.4.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=2.3.0" />
+  <link rel="stylesheet" href="css/style.css?v=2.4.0" />
 </head>
 <body class="flex flex-col min-h-screen selection:bg-amber-500/30">
 
   <header class="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5">
+    <button type="button" id="brand-home-btn" title="Mode Menu" class="flex items-center gap-2.5 text-left cursor-pointer group">
       <img src="assets/favicon.svg" alt="Typing Rage Logo" class="w-9 h-9 rounded-lg shadow-sm" />
       <div>
-        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-main leading-none">Typing Rage</h1>
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-main group-hover:text-accent transition leading-none">Typing Rage</h1>
         <p class="text-[11px] text-dim mt-0.5">Speed &amp; Accuracy Trainer</p>
       </div>
-    </div>
+    </button>
 
     <div class="flex items-center gap-2">
+      <div id="header-mode-switch" class="hidden inline-flex items-center p-0.5 rounded-lg surface-card text-xs">
+        <button type="button" id="nav-single-btn" class="pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Single</button>
+        <button type="button" id="nav-race-btn" class="pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Race</button>
+      </div>
       <button type="button" id="install-app-btn" title="Install Typing Rage App"
         class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-accent hover:bg-amber-500/25 text-xs font-semibold cursor-pointer transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -72,40 +76,58 @@
 
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center py-3">
 
-    <section id="mp-hero-banner" class="mp-hero-banner rounded-2xl p-4 sm:p-5 mb-4 relative overflow-hidden">
-      <div class="mp-hero-glow" aria-hidden="true"></div>
-      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex flex-col gap-1">
-          <h2 class="text-lg sm:text-xl font-bold tracking-tight text-main leading-tight">
-            Race Friends in Real Time
-          </h2>
-          <p class="text-xs text-sub max-w-md leading-relaxed">
-            Create a private room, share the invite link, and watch live racing cars speed across the track with real-time WPM &amp; rank badges.
-          </p>
-        </div>
-        <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
-          <button type="button" id="mp-hero-cta"
-            onclick="document.querySelector('[data-mode=multiplayer]')?.click(); document.getElementById('mp-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });"
-            class="mp-hero-cta inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 font-bold text-sm text-slate-950 cursor-pointer shadow-lg shadow-amber-500/25">
-            <span>Enter Race Arena</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+    <section id="entry-screen" class="py-4 sm:py-8">
+      <div class="text-center mb-6 sm:mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-main">Choose Your Mode</h2>
+        <p class="text-xs sm:text-sm text-sub mt-1.5">Practice solo or race on the highway against AI, your Ghost, or friends.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button type="button" id="entry-single-btn" class="entry-mode-card surface-card rounded-2xl p-6 text-left flex flex-col justify-between gap-5 cursor-pointer">
+          <div>
+            <div class="w-11 h-11 rounded-xl surface-elevated flex items-center justify-center text-accent mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="2.5" />
+                <path stroke-linecap="round" d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 13h10" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-main">Single Player</h3>
+            <p class="text-xs sm:text-sm text-sub mt-1.5 leading-relaxed">
+              Clean typing trainer with Time, Words, Quote, Code, and Custom text modes plus weak-key heatmaps.
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-accent">
+            <span>Start Practice</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
-          </button>
-          <span class="text-[11px] text-dim text-center sm:text-right">Instant lobby &bull; No sign-up</span>
-        </div>
-      </div>
-      <div class="mp-hero-track mt-3.5" aria-hidden="true">
-        <div class="mp-hero-lane">
-          <span class="mp-hero-car mp-hero-car-1"></span>
-          <span class="mp-hero-finish"></span>
-        </div>
-        <div class="mp-hero-lane">
-          <span class="mp-hero-car mp-hero-car-2"></span>
-          <span class="mp-hero-finish"></span>
-        </div>
+          </div>
+        </button>
+
+        <button type="button" id="entry-multi-btn" class="entry-mode-card entry-mode-race surface-card rounded-2xl p-6 text-left flex flex-col justify-between gap-5 cursor-pointer">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-accent mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <path stroke-linecap="round" d="M4 22v-7" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-main">Multiplayer &amp; Race</h3>
+            <p class="text-xs sm:text-sm text-sub mt-1.5 leading-relaxed">
+              Pick your car &amp; paint, then Race with AI, challenge your Personal Best Ghost, or host/join a Custom Room.
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-accent">
+            <span>Enter Race Hub</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+        </button>
       </div>
     </section>
+
+    <div id="game-workspace" class="hidden flex flex-col">
 
     <section id="customize-drawer" class="hidden surface-card rounded-xl p-4 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
       <div>
@@ -150,14 +172,13 @@
       </div>
     </section>
 
-    <div class="surface-card rounded-xl px-3 py-2 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div id="sp-toolbar" class="surface-card rounded-xl px-3 py-2 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Game mode">
         <button type="button" data-mode="time" class="mode-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Time</button>
         <button type="button" data-mode="words" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Words</button>
         <button type="button" data-mode="quote" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Quote</button>
         <button type="button" data-mode="code" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Code</button>
         <button type="button" data-mode="custom" class="mode-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Custom</button>
-        <button type="button" data-mode="multiplayer" class="mode-btn pill-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold text-accent cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Race</button>
       </div>
 
       <div id="modifier-group" class="flex items-center gap-1">
@@ -214,11 +235,19 @@
     </section>
 
     <section id="mp-panel" class="hidden surface-card rounded-xl p-4 mb-4">
-      <div id="mp-connect-view" class="flex flex-col gap-3">
+      <div id="race-submode-tabs" class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-500/15 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Race mode">
+          <button type="button" data-race-submode="ai" class="race-tab-btn pill-btn active px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Race with AI</button>
+          <button type="button" data-race-submode="ghost" class="race-tab-btn pill-btn px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Race with Ghost</button>
+          <button type="button" data-race-submode="room" class="race-tab-btn pill-btn px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Custom Room</button>
+        </div>
+      </div>
+
+      <div id="mp-connect-view" class="hidden flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span class="text-xs font-semibold uppercase tracking-wider text-main">Multiplayer Race Room</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-main">Host or Join Custom Room</span>
           </div>
           <button type="button" id="mp-server-toggle" class="text-[11px] text-dim hover:text-accent cursor-pointer">Server URL</button>
         </div>
@@ -228,7 +257,7 @@
             class="sm:col-span-4 rounded-lg surface-elevated px-3 py-2 text-xs text-main focus:outline-none focus:border-amber-500/60" />
           <button type="button" id="mp-create-btn"
             class="sm:col-span-3 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
-            Create Room
+            Host Room
           </button>
           <div class="sm:col-span-5 flex items-center gap-2">
             <input id="mp-room-code-input" type="text" maxlength="10" placeholder="Room code"
@@ -248,7 +277,7 @@
       </div>
 
       <div id="mp-room-view" class="hidden flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="mp-room-header" class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] uppercase tracking-wider text-dim font-medium">Room</span>
             <span id="mp-room-code-badge" class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-accent font-mono-code font-bold text-xs">------</span>
@@ -258,6 +287,28 @@
             <button type="button" id="mp-copy-invite-btn" class="px-2.5 py-1 rounded-lg surface-elevated hover:border-amber-500/40 text-main text-xs font-medium cursor-pointer">Copy Invite</button>
             <button type="button" id="mp-leave-btn" class="px-2.5 py-1 rounded-lg surface-elevated hover:border-rose-400/50 text-rose-400 text-xs font-medium cursor-pointer">Leave</button>
           </div>
+        </div>
+
+        <div id="mp-ai-bar" class="hidden flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] uppercase tracking-wider text-dim font-semibold mr-1">AI Difficulty</span>
+            <button type="button" data-ai-diff="easy" class="mp-ai-diff-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Easy</button>
+            <button type="button" data-ai-diff="medium" class="mp-ai-diff-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Medium</button>
+            <button type="button" data-ai-diff="hard" class="mp-ai-diff-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Hard</button>
+            <button type="button" data-ai-diff="mixed" class="mp-ai-diff-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">Mixed</button>
+          </div>
+          <span class="text-[11px] text-dim">3 AI racers &bull; Offline ready</span>
+        </div>
+
+        <div id="mp-ghost-bar" class="hidden flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] uppercase tracking-wider text-dim font-semibold mr-1">Ghost Pace</span>
+            <button type="button" data-ghost-pace="pb" class="mp-ghost-pace-btn pill-btn active px-2.5 py-1 rounded-md font-medium cursor-pointer">Personal Best</button>
+            <button type="button" data-ghost-pace="50" class="mp-ghost-pace-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">50 WPM</button>
+            <button type="button" data-ghost-pace="75" class="mp-ghost-pace-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">75 WPM</button>
+            <button type="button" data-ghost-pace="100" class="mp-ghost-pace-btn pill-btn px-2.5 py-1 rounded-md font-medium cursor-pointer">100 WPM</button>
+          </div>
+          <span id="mp-ghost-pb-label" class="text-[11px] font-mono-code text-sky-400">No PB recorded yet</span>
         </div>
 
         <div id="mp-garage" class="surface-elevated rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
@@ -512,6 +563,7 @@
       </div>
       <div id="history-list" class="grid grid-cols-1 sm:grid-cols-5 gap-2"></div>
     </section>
+    </div>
   </main>
 
   <div id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title"
@@ -559,7 +611,7 @@
 
   <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-dim">
     <span>Best WPM (<span id="footer-duration">30s</span>): <strong id="footer-best" class="text-sub font-mono-code">0</strong></span>
-    <span>Typing Rage v2.3.0</span>
+    <span>Typing Rage v2.4.0</span>
   </footer>
 
   <script defer src="js/config.js"></script>

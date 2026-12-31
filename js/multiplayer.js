@@ -8,12 +8,38 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
   const ALLOWED_CARS = ['supercar', 'tuner', 'sedan', 'hatch'];
   const ALLOWED_COLORS = ['#f59e0b', '#ef4444', '#3b82f6', '#2dd4bf', '#a855f7', '#f1f5f9'];
 
+  const AI_PRESETS = {
+    easy: [
+      { id: 'ai_1', name: 'Rookie', carType: 'hatch', targetWpm: 34 },
+      { id: 'ai_2', name: 'Cruise', carType: 'sedan', targetWpm: 41 },
+      { id: 'ai_3', name: 'Spark', carType: 'tuner', targetWpm: 47 }
+    ],
+    medium: [
+      { id: 'ai_1', name: 'Apex', carType: 'tuner', targetWpm: 56 },
+      { id: 'ai_2', name: 'Vortex', carType: 'sedan', targetWpm: 65 },
+      { id: 'ai_3', name: 'Drift', carType: 'hatch', targetWpm: 74 }
+    ],
+    hard: [
+      { id: 'ai_1', name: 'Nitro', carType: 'supercar', targetWpm: 84 },
+      { id: 'ai_2', name: 'Blaze', carType: 'tuner', targetWpm: 96 },
+      { id: 'ai_3', name: 'Phantom', carType: 'sedan', targetWpm: 110 }
+    ],
+    mixed: [
+      { id: 'ai_1', name: 'Cruise', carType: 'hatch', targetWpm: 44 },
+      { id: 'ai_2', name: 'Vortex', carType: 'sedan', targetWpm: 68 },
+      { id: 'ai_3', name: 'Blaze', carType: 'tuner', targetWpm: 94 }
+    ]
+  };
+
   const mp = {
+    submode: 'ai',
+    aiDifficulty: 'medium',
+    ghostPace: 'pb',
     ws: null,
     serverUrl: '',
     roomId: '',
-    playerId: '',
-    hostId: '',
+    playerId: 'local_me',
+    hostId: 'local_me',
     playerName: '',
     carType: 'supercar',
     carColor: '#f59e0b',
@@ -23,6 +49,14 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     players: [],
     words: [],
     countdownTimer: null,
+    localStartTimeout: null,
+    localTickInterval: null,
+    localStartTime: 0,
+    localTotalChars: 125,
+    localFinishCounter: 0,
+    ghostRecording: [],
+    lastGhostSampleAt: 0,
+    activeGhostRun: null,
     lastProgressSentAt: 0,
     laneMap: new Map(),
     laneOrder: []
@@ -44,6 +78,30 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
         carType: mp.carType,
         carColor: mp.carColor
       }));
+    } catch (_) {}
+  }
+
+  function loadGhostRuns() {
+    try {
+      const raw = localStorage.getItem(CONFIG.mpGhostKey);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function getSavedGhostRun(wordCount) {
+    const all = loadGhostRuns();
+    return all[String(wordCount)] || null;
+  }
+
+  function saveGhostRun(wordCount, run) {
+    try {
+      const all = loadGhostRuns();
+      all[String(wordCount)] = run;
+      localStorage.setItem(CONFIG.mpGhostKey, JSON.stringify(all));
     } catch (_) {}
   }
 
@@ -198,7 +256,12 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     dom.mpFeedback.className = isError ? 'text-xs text-rose-400 mt-2' : 'text-xs text-accent mt-2';
   }
 
+  function isLocalMode() {
+    return mp.submode === 'ai' || mp.submode === 'ghost';
+  }
+
   function isHost() {
+    if (isLocalMode()) return true;
     return Boolean(mp.playerId && mp.hostId && mp.playerId === mp.hostId);
   }
 
@@ -212,6 +275,18 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
       mp.countdownTimer = null;
     }
     if (dom.mpCountdownBanner) dom.mpCountdownBanner.classList.add('hidden');
+  }
+
+  function stopLocalRace() {
+    clearCountdown();
+    if (mp.localStartTimeout) {
+      clearTimeout(mp.localStartTimeout);
+      mp.localStartTimeout = null;
+    }
+    if (mp.localTickInterval) {
+      clearInterval(mp.localTickInterval);
+      mp.localTickInterval = null;
+    }
   }
 
   function startCountdownBanner(countdownEnd) {
@@ -239,6 +314,16 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
         btn.classList.toggle('active', btn.dataset.mpColor === mp.carColor);
       });
     }
+  }
+
+  function sortPlayersForRank(list) {
+    return list.slice().sort((a, b) => {
+      if (a.finished && b.finished) return (a.finishRank || 99) - (b.finishRank || 99);
+      if (a.finished) return -1;
+      if (b.finished) return 1;
+      if ((b.progress || 0) !== (a.progress || 0)) return (b.progress || 0) - (a.progress || 0);
+      return (b.wpm || 0) - (a.wpm || 0);
+    });
   }
 
   function createLaneNode(p, isMe) {
@@ -304,7 +389,7 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     const myRank = me ? (liveRankById.get(me.id) || 1) : 1;
     const myPct = me ? Math.max(0, Math.min(100, Math.round(me.progress || 0))) : 0;
 
-    if (dom.mpHudName) dom.mpHudName.textContent = me ? me.name : (mp.playerName || 'Player');
+    if (dom.mpHudName) dom.mpHudName.textContent = me ? me.name : (mp.playerName || 'You');
     if (dom.mpHudPct) dom.mpHudPct.textContent = `${myPct}%`;
     if (dom.mpHudRank) dom.mpHudRank.textContent = `${myRank}/${total}`;
 
@@ -335,11 +420,14 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     }
     mp.laneOrder = mp.laneOrder.filter((id) => liveIds.has(id));
 
+    const ranked = sortPlayersForRank(mp.players);
     const byId = new Map();
     const liveRankById = new Map();
-    mp.players.forEach((p, idx) => {
-      byId.set(p.id, p);
+    ranked.forEach((p, idx) => {
       liveRankById.set(p.id, p.finished && p.finishRank > 0 ? p.finishRank : idx + 1);
+    });
+    mp.players.forEach((p) => {
+      byId.set(p.id, p);
       if (!mp.laneOrder.includes(p.id)) {
         mp.laneOrder.push(p.id);
       }
@@ -371,11 +459,18 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
       laneObj.actor.classList.toggle('is-racing', mp.roomStatus === 'racing' && !p.finished && pct > 0);
       laneObj.actor.classList.toggle('is-finished', Boolean(p.finished));
       laneObj.actor.classList.toggle('is-me', isMe);
+      laneObj.actor.classList.toggle('is-ghost', Boolean(p.isGhost));
 
       if (mp.roomStatus === 'lobby') {
-        laneObj.wpmEl.textContent = '';
-        if (isRoomHost) {
-          laneObj.readyPill.textContent = 'HOST';
+        laneObj.wpmEl.textContent = p.targetWpm ? `${p.targetWpm} WPM` : '';
+        if (p.isGhost) {
+          laneObj.readyPill.textContent = 'GHOST';
+          laneObj.readyPill.className = 'mp-ready-pill is-waiting';
+        } else if (p.isAi) {
+          laneObj.readyPill.textContent = 'AI';
+          laneObj.readyPill.className = 'mp-ready-pill is-ready';
+        } else if (isRoomHost) {
+          laneObj.readyPill.textContent = isLocalMode() ? 'YOU' : 'HOST';
           laneObj.readyPill.className = 'mp-ready-pill is-host';
         } else if (p.ready) {
           laneObj.readyPill.textContent = 'READY';
@@ -398,22 +493,122 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     renderHud(liveRankById);
   }
 
+  function buildLocalLobbyPlayers() {
+    const myName = getSavedName() || 'You';
+    mp.playerName = myName;
+    mp.playerId = 'local_me';
+    mp.hostId = 'local_me';
+
+    const me = {
+      id: 'local_me',
+      name: myName,
+      carType: mp.carType,
+      carColor: mp.carColor,
+      progress: 0,
+      wpm: 0,
+      acc: 100,
+      ready: true,
+      finished: false,
+      finishRank: 0
+    };
+
+    if (mp.submode === 'ai') {
+      const preset = AI_PRESETS[mp.aiDifficulty] || AI_PRESETS.medium;
+      const otherColors = ALLOWED_COLORS.filter((c) => c !== mp.carColor);
+      const bots = preset.map((bot, i) => ({
+        id: bot.id,
+        name: bot.name,
+        carType: bot.carType,
+        carColor: otherColors[i % otherColors.length],
+        targetWpm: bot.targetWpm,
+        phase: Math.random() * Math.PI * 2,
+        charsDone: 0,
+        progress: 0,
+        wpm: 0,
+        acc: 100,
+        ready: true,
+        isAi: true,
+        finished: false,
+        finishRank: 0
+      }));
+      mp.players = [me, ...bots];
+    } else {
+      const savedRun = getSavedGhostRun(mp.wordCount);
+      mp.activeGhostRun = mp.ghostPace === 'pb' ? savedRun : null;
+      const targetWpm = mp.ghostPace === 'pb'
+        ? (savedRun ? savedRun.wpm : 60)
+        : (parseInt(mp.ghostPace, 10) || 60);
+      const ghostLabel = mp.ghostPace === 'pb' && savedRun
+        ? `PB Ghost`
+        : `Ghost ${targetWpm}`;
+      const ghostPlayer = {
+        id: 'local_ghost',
+        name: ghostLabel,
+        carType: savedRun && mp.ghostPace === 'pb' ? savedRun.carType : mp.carType,
+        carColor: '#2dd4bf',
+        targetWpm,
+        progress: 0,
+        wpm: 0,
+        acc: 100,
+        ready: true,
+        isGhost: true,
+        finished: false,
+        finishRank: 0
+      };
+      mp.players = [me, ghostPlayer];
+    }
+  }
+
+  function updateSubmodeTabsUi() {
+    if (dom.raceSubmodeBtns) {
+      dom.raceSubmodeBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.raceSubmode === mp.submode);
+      });
+    }
+    if (dom.mpAiDiffBtns) {
+      dom.mpAiDiffBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.aiDiff === mp.aiDifficulty);
+      });
+    }
+    if (dom.mpGhostPaceBtns) {
+      dom.mpGhostPaceBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.ghostPace === mp.ghostPace);
+      });
+    }
+    if (dom.mpGhostPbLabel) {
+      const savedRun = getSavedGhostRun(mp.wordCount);
+      dom.mpGhostPbLabel.textContent = savedRun
+        ? `Saved PB (${mp.wordCount}w): ${savedRun.wpm} WPM`
+        : `No PB (${mp.wordCount}w) yet — defaults to 60 WPM`;
+    }
+  }
+
   function updateRoomUi() {
-    const connected = mp.status === 'connected';
-    dom.mpConnectView.classList.toggle('hidden', connected);
-    dom.mpRoomView.classList.toggle('hidden', !connected);
+    const local = isLocalMode();
+    const showRoomView = local || mp.status === 'connected';
 
-    if (!connected) return;
+    updateSubmodeTabsUi();
 
-    dom.mpRoomCodeBadge.textContent = mp.roomId;
-    dom.mpPlayerCount.textContent = `${mp.players.length}/6`;
+    dom.mpConnectView.classList.toggle('hidden', showRoomView);
+    dom.mpRoomView.classList.toggle('hidden', !showRoomView);
+
+    if (!showRoomView) return;
+
+    if (dom.mpRoomHeader) dom.mpRoomHeader.classList.toggle('hidden', local);
+    if (dom.mpAiBar) dom.mpAiBar.classList.toggle('hidden', mp.submode !== 'ai');
+    if (dom.mpGhostBar) dom.mpGhostBar.classList.toggle('hidden', mp.submode !== 'ghost');
+
+    if (!local) {
+      dom.mpRoomCodeBadge.textContent = mp.roomId;
+      dom.mpPlayerCount.textContent = `${mp.players.length}/6`;
+    }
 
     const host = isHost();
     const inLobby = mp.roomStatus === 'lobby';
     const me = getSelfPlayer();
     const others = mp.players.filter((p) => p.id !== mp.hostId);
     const readyCount = others.filter((p) => p.ready).length;
-    const allReady = others.length === 0 || readyCount === others.length;
+    const allReady = local || others.length === 0 || readyCount === others.length;
 
     if (dom.mpGarage) {
       dom.mpGarage.classList.toggle('hidden', !inLobby);
@@ -427,13 +622,26 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
       btn.classList.toggle('opacity-50', !host || !inLobby);
     });
 
+    if (dom.mpAiDiffBtns) {
+      dom.mpAiDiffBtns.forEach((btn) => {
+        btn.disabled = !inLobby;
+        btn.classList.toggle('opacity-50', !inLobby);
+      });
+    }
+    if (dom.mpGhostPaceBtns) {
+      dom.mpGhostPaceBtns.forEach((btn) => {
+        btn.disabled = !inLobby;
+        btn.classList.toggle('opacity-50', !inLobby);
+      });
+    }
+
     if (dom.mpStartBtn) {
       dom.mpStartBtn.classList.toggle('hidden', !host || !inLobby);
       dom.mpStartBtn.disabled = !allReady;
     }
 
     if (dom.mpReadyBtn) {
-      dom.mpReadyBtn.classList.toggle('hidden', host || !inLobby);
+      dom.mpReadyBtn.classList.toggle('hidden', local || host || !inLobby);
       const myReady = Boolean(me && me.ready);
       dom.mpReadyBtn.textContent = myReady ? 'Ready ✓' : 'Ready';
       dom.mpReadyBtn.className = myReady
@@ -444,7 +652,11 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     dom.mpRematchBtn.classList.toggle('hidden', !host || mp.roomStatus !== 'finished');
 
     if (inLobby) {
-      if (host) {
+      if (local) {
+        dom.mpRoomStatusText.textContent = mp.submode === 'ai'
+          ? 'Pick your car & AI difficulty, then hit Start Race.'
+          : 'Pick your car & Ghost pace, then hit Start Race.';
+      } else if (host) {
         if (others.length === 0) {
           dom.mpRoomStatusText.textContent = 'Share room code or press Start Race to solo test.';
         } else if (allReady) {
@@ -468,6 +680,134 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     }
 
     renderPlayers();
+  }
+
+  function interpolateGhostProgress(timeline, elapsedMs) {
+    if (!Array.isArray(timeline) || timeline.length === 0) return 0;
+    if (elapsedMs <= 0) return 0;
+    const last = timeline[timeline.length - 1];
+    if (elapsedMs >= last.t) return 100;
+
+    for (let i = 1; i < timeline.length; i++) {
+      const prev = timeline[i - 1];
+      const curr = timeline[i];
+      if (elapsedMs <= curr.t) {
+        const span = Math.max(1, curr.t - prev.t);
+        const ratio = (elapsedMs - prev.t) / span;
+        return Math.max(0, Math.min(100, prev.p + (curr.p - prev.p) * ratio));
+      }
+    }
+    return 100;
+  }
+
+  function startLocalRace() {
+    stopLocalRace();
+    setStatusMessage('', false);
+    buildLocalLobbyPlayers();
+
+    const words = engine.generateWords(mp.wordCount);
+    mp.words = words;
+    mp.localTotalChars = Math.max(words.join(' ').length, 20);
+    mp.localFinishCounter = 0;
+    mp.ghostRecording = [{ t: 0, p: 0 }];
+    mp.lastGhostSampleAt = 0;
+    mp.roomStatus = 'countdown';
+
+    engine.prepareMultiplayerRace(words);
+    const countdownEnd = Date.now() + 3000;
+    startCountdownBanner(countdownEnd);
+    updateRoomUi();
+
+    mp.localStartTimeout = setTimeout(() => {
+      mp.localStartTimeout = null;
+      clearCountdown();
+      mp.roomStatus = 'racing';
+      mp.localStartTime = Date.now();
+      engine.unlockMultiplayerRace(mp.words);
+      updateRoomUi();
+
+      mp.localTickInterval = setInterval(() => {
+        if (mp.roomStatus !== 'racing') return;
+        const elapsedMs = Date.now() - mp.localStartTime;
+        const elapsedSec = Math.max(elapsedMs / 1000, 0.05);
+
+        mp.players.forEach((p) => {
+          if (p.id === mp.playerId || p.finished) return;
+
+          if (p.isAi) {
+            const baseCps = (p.targetWpm * 5) / 60;
+            const wave = 1 + 0.14 * Math.sin(elapsedSec * 1.45 + p.phase) + 0.07 * Math.cos(elapsedSec * 3.1 + p.phase);
+            p.charsDone = Math.min(mp.localTotalChars, (p.charsDone || 0) + baseCps * 0.1 * wave);
+            p.progress = Math.min(100, (p.charsDone / mp.localTotalChars) * 100);
+            p.wpm = Math.max(1, Math.round((p.charsDone / 5) / (elapsedSec / 60)));
+          } else if (p.isGhost) {
+            if (mp.activeGhostRun && Array.isArray(mp.activeGhostRun.timeline) && mp.activeGhostRun.timeline.length > 1) {
+              p.progress = interpolateGhostProgress(mp.activeGhostRun.timeline, elapsedMs);
+              const charsEst = (p.progress / 100) * mp.localTotalChars;
+              p.wpm = p.progress >= 100
+                ? mp.activeGhostRun.wpm
+                : Math.max(1, Math.round((charsEst / 5) / (elapsedSec / 60)));
+            } else {
+              const targetChars = ((p.targetWpm * 5) / 60) * elapsedSec;
+              p.progress = Math.min(100, (targetChars / mp.localTotalChars) * 100);
+              p.wpm = p.targetWpm;
+            }
+          }
+
+          if (p.progress >= 100 && !p.finished) {
+            p.progress = 100;
+            p.finished = true;
+            mp.localFinishCounter++;
+            p.finishRank = mp.localFinishCounter;
+          }
+        });
+
+        renderPlayers();
+
+        if (mp.players.every((p) => p.finished)) {
+          stopLocalRace();
+          mp.roomStatus = 'finished';
+          updateRoomUi();
+        }
+      }, 100);
+    }, 3000);
+  }
+
+  function resetLocalLobby() {
+    stopLocalRace();
+    mp.roomStatus = 'lobby';
+    mp.words = [];
+    mp.laneMap.clear();
+    mp.laneOrder = [];
+    if (dom.mpTrackList) dom.mpTrackList.innerHTML = '';
+    buildLocalLobbyPlayers();
+    engine.prepareMultiplayerRace([]);
+    updateRoomUi();
+  }
+
+  function setSubmode(submode) {
+    const valid = ['ai', 'ghost', 'room'];
+    const next = valid.includes(submode) ? submode : 'ai';
+    stopLocalRace();
+    if (mp.submode === 'room' && next !== 'room') {
+      disconnect(true);
+    }
+
+    mp.submode = next;
+    engine.state.mpSubmode = next;
+    setStatusMessage('', false);
+
+    if (next === 'room') {
+      mp.roomStatus = 'lobby';
+      mp.players = [];
+      mp.laneMap.clear();
+      mp.laneOrder = [];
+      if (dom.mpTrackList) dom.mpTrackList.innerHTML = '';
+      engine.prepareMultiplayerRace([]);
+      updateRoomUi();
+    } else {
+      resetLocalLobby();
+    }
   }
 
   function send(payload) {
@@ -497,6 +837,8 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     saveServerUrl(dom.mpServerInput.value.trim());
 
     disconnect(false);
+    mp.submode = 'room';
+    engine.state.mpSubmode = 'room';
     mp.status = 'connecting';
     mp.roomId = cleanRoom;
     setStatusMessage(`Connecting to room ${cleanRoom}...`, false);
@@ -627,7 +969,7 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
   }
 
   function disconnect(clearMsg) {
-    clearCountdown();
+    stopLocalRace();
     if (mp.ws) {
       const old = mp.ws;
       mp.ws = null;
@@ -644,10 +986,27 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     mp.laneOrder = [];
     if (dom.mpTrackList) dom.mpTrackList.innerHTML = '';
     if (clearMsg) setStatusMessage('', false);
-    updateRoomUi();
+    if (mp.submode === 'room') updateRoomUi();
   }
 
   function reportProgress(payload) {
+    if (isLocalMode()) {
+      if (mp.roomStatus !== 'racing') return;
+      const me = getSelfPlayer();
+      if (!me || me.finished) return;
+      me.progress = payload.progress;
+      me.wpm = payload.wpm;
+      me.acc = payload.acc;
+
+      const now = Date.now();
+      if (now - mp.lastGhostSampleAt >= 180 || payload.progress >= 100) {
+        mp.lastGhostSampleAt = now;
+        mp.ghostRecording.push({ t: Math.max(0, now - mp.localStartTime), p: payload.progress });
+      }
+      renderPlayers();
+      return;
+    }
+
     if (mp.status !== 'connected' || mp.roomStatus !== 'racing') return;
     const now = Date.now();
     if (now - mp.lastProgressSentAt < 120 && payload.progress < 100) return;
@@ -661,6 +1020,40 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
   }
 
   function reportFinish(payload) {
+    if (isLocalMode()) {
+      const me = getSelfPlayer();
+      if (me && !me.finished) {
+        me.progress = 100;
+        me.wpm = payload.wpm;
+        me.acc = payload.acc;
+        me.finished = true;
+        mp.localFinishCounter++;
+        me.finishRank = mp.localFinishCounter;
+
+        const durationMs = Math.max(500, Date.now() - mp.localStartTime);
+        mp.ghostRecording.push({ t: durationMs, p: 100 });
+
+        const prevPb = getSavedGhostRun(mp.wordCount);
+        if (!prevPb || payload.wpm > prevPb.wpm) {
+          saveGhostRun(mp.wordCount, {
+            wpm: payload.wpm,
+            acc: payload.acc,
+            durationMs,
+            carType: mp.carType,
+            carColor: mp.carColor,
+            timeline: mp.ghostRecording.slice()
+          });
+          if (mp.submode === 'ghost') {
+            setStatusMessage(`New Personal Best Ghost saved: ${payload.wpm} WPM!`, false);
+          }
+        }
+      }
+      stopLocalRace();
+      mp.roomStatus = 'finished';
+      updateRoomUi();
+      return;
+    }
+
     if (mp.status !== 'connected') return;
     send({
       type: 'finish',
@@ -685,6 +1078,14 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     }
   }
 
+  function handleRematch() {
+    if (isLocalMode()) {
+      resetLocalLobby();
+    } else {
+      send({ type: 'rematch' });
+    }
+  }
+
   function init() {
     loadSavedCar();
     updateGarageUi();
@@ -692,6 +1093,32 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     mp.serverUrl = getDefaultServerUrl();
     dom.mpServerInput.value = mp.serverUrl;
     dom.mpNameInput.value = getSavedName();
+
+    if (dom.raceSubmodeBtns) {
+      dom.raceSubmodeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setSubmode(btn.dataset.raceSubmode));
+      });
+    }
+
+    if (dom.mpAiDiffBtns) {
+      dom.mpAiDiffBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (mp.roomStatus !== 'lobby') return;
+          mp.aiDifficulty = btn.dataset.aiDiff || 'medium';
+          resetLocalLobby();
+        });
+      });
+    }
+
+    if (dom.mpGhostPaceBtns) {
+      dom.mpGhostPaceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (mp.roomStatus !== 'lobby') return;
+          mp.ghostPace = btn.dataset.ghostPace || 'pb';
+          resetLocalLobby();
+        });
+      });
+    }
 
     dom.mpCreateBtn.addEventListener('click', createRoom);
     dom.mpJoinBtn.addEventListener('click', () => connectToRoom(dom.mpRoomCodeInput.value));
@@ -709,8 +1136,12 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     dom.mpCopyInviteBtn.addEventListener('click', copyInviteLink);
     dom.mpLeaveBtn.addEventListener('click', () => disconnect(true));
 
-    dom.mpStartBtn.addEventListener('click', () => send({ type: 'start_race' }));
-    dom.mpRematchBtn.addEventListener('click', () => send({ type: 'rematch' }));
+    dom.mpStartBtn.addEventListener('click', () => {
+      if (isLocalMode()) startLocalRace();
+      else send({ type: 'start_race' });
+    });
+
+    dom.mpRematchBtn.addEventListener('click', handleRematch);
 
     if (dom.mpReadyBtn) {
       dom.mpReadyBtn.addEventListener('click', () => {
@@ -728,7 +1159,13 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
           mp.carType = car;
           saveCarPrefs();
           updateGarageUi();
-          send({ type: 'set_car', carType: mp.carType, carColor: mp.carColor });
+          if (isLocalMode()) {
+            const me = getSelfPlayer();
+            if (me) me.carType = car;
+            renderPlayers();
+          } else {
+            send({ type: 'set_car', carType: mp.carType, carColor: mp.carColor });
+          }
         });
       });
     }
@@ -741,7 +1178,12 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
           mp.carColor = color;
           saveCarPrefs();
           updateGarageUi();
-          send({ type: 'set_car', carType: mp.carType, carColor: mp.carColor });
+          if (isLocalMode()) {
+            buildLocalLobbyPlayers();
+            renderPlayers();
+          } else {
+            send({ type: 'set_car', carType: mp.carType, carColor: mp.carColor });
+          }
         });
       });
     }
@@ -749,7 +1191,14 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
     dom.mpWordCountBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const count = parseInt(btn.dataset.mpWords, 10);
-        send({ type: 'set_config', wordCount: count });
+        if (![25, 40, 60].includes(count)) return;
+        if (isLocalMode()) {
+          if (mp.roomStatus !== 'lobby') return;
+          mp.wordCount = count;
+          resetLocalLobby();
+        } else {
+          send({ type: 'set_config', wordCount: count });
+        }
       });
     });
 
@@ -765,7 +1214,10 @@ window.TypingRage.createMultiplayer = function (dom, engine) {
   return {
     state: mp,
     init,
+    setSubmode,
     disconnect,
+    stopLocalRace,
+    handleRematch,
     reportProgress,
     reportFinish,
     isConnected: () => mp.status === 'connected'
